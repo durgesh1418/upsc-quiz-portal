@@ -1,0 +1,1844 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Durgesh UPSC | Student MCQ Quiz Portal</title>
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- QRCode.js for client-side scannable QR code generation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <!-- Chart.js for clean analytics visualizations -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Phosphor Icons for crisp UI icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        navy: { 800: '#1e293b', 900: '#0f172a', 950: '#020617' }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #f1f5f9;
+            color: #0f172a;
+            -webkit-tap-highlight-color: transparent;
+        }
+        /* Smooth view transitions */
+        .fade-in {
+            animation: fadeIn 0.25s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* Custom scrollbar for question palette */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        /* QR Canvas centering */
+        #qrcode img, #qrcode canvas {
+            margin: 0 auto;
+            border-radius: 0.75rem;
+            border: 8px solid white;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+        }
+        /* Safe bottom padding for mobile nav */
+        .pb-safe { padding-bottom: 5.5rem; }
+        @media (min-width: 768px) { .pb-safe { padding-bottom: 2rem; } }
+    </style>
+</head>
+<body class="font-sans antialiased min-h-screen flex flex-col">
+
+    <!-- ==================== TOP HEADER (DESKTOP & MOBILE) ==================== -->
+    <header class="bg-slate-900 text-white sticky top-0 z-40 shadow-md border-b border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
+            <!-- Brand -->
+            <div class="flex items-center gap-2.5 cursor-pointer" onclick="app.navigate('dashboard')">
+                <div class="w-9 h-9 rounded-xl bg-emerald-500 text-slate-950 flex items-center justify-center font-extrabold text-lg shadow-sm">
+                    <i class="ph-bold ph-graduation-cap text-xl"></i>
+                </div>
+                <div class="leading-tight">
+                    <h1 class="font-bold text-base sm:text-lg tracking-tight">Durgesh <span class="text-emerald-400">UPSC</span></h1>
+                    <p class="text-[10px] sm:text-xs text-slate-400 font-medium">Prelims MCQ Portal</p>
+                </div>
+            </div>
+
+            <!-- Desktop Navigation -->
+            <nav class="hidden md:flex items-center gap-1 bg-slate-800/80 p-1 rounded-xl border border-slate-700/60">
+                <button onclick="app.navigate('dashboard')" data-nav="dashboard" class="nav-btn px-4 py-1.5 rounded-lg text-sm font-medium transition-all flex items-center gap-2">
+                    <i class="ph ph-chart-line-up text-lg"></i> My Metrics
+                </button>
+                <button onclick="app.navigate('setup')" data-nav="setup" class="nav-btn px-4 py-1.5 rounded-lg text-sm font-medium transition-all flex items-center gap-2">
+                    <i class="ph ph-exam text-lg"></i> Take Quiz
+                </button>
+                <button onclick="app.navigate('profile')" data-nav="profile" class="nav-btn px-4 py-1.5 rounded-lg text-sm font-medium transition-all flex items-center gap-2">
+                    <i class="ph ph-user-circle text-lg"></i> Profile
+                </button>
+            </nav>
+
+            <!-- Right Actions: QR Share Button & Profile Pill -->
+            <div class="flex items-center gap-2">
+                <button onclick="app.openBankModal()" class="bg-slate-800 hover:bg-slate-700 active:scale-95 text-white border border-slate-700 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition-all shadow-sm" title="Manage or Import Questions">
+                    <i class="ph-bold ph-database text-amber-400 text-base sm:text-lg"></i>
+                    <span class="hidden lg:inline">Manage / Import Qs</span>
+                </button>
+                <button onclick="app.openQRModal()" class="bg-slate-800 hover:bg-slate-700 active:scale-95 text-white border border-slate-700 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition-all shadow-sm">
+                    <i class="ph-bold ph-qr-code text-emerald-400 text-base sm:text-lg"></i>
+                    <span class="hidden sm:inline">Share / QR Code</span>
+                    <span class="sm:hidden">QR</span>
+                </button>
+                <div id="header-user-pill" onclick="app.navigate('profile')" class="hidden sm:flex items-center gap-2 bg-slate-800/60 hover:bg-slate-800 px-2.5 py-1.5 rounded-xl cursor-pointer border border-slate-700/50 transition">
+                    <div class="w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-xs font-bold" id="header-avatar">U</div>
+                    <span class="text-xs font-medium text-slate-200 max-w-[100px] truncate" id="header-name">Aspirant</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== MAIN CONTENT CONTAINER ==================== -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 pb-safe">
+
+        <!-- 1. ONBOARDING / PROFILE VIEW -->
+        <section id="view-profile" class="hidden fade-in max-w-2xl mx-auto">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="bg-slate-900 px-6 py-6 text-white flex items-start justify-between gap-4">
+                    <div>
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-semibold mb-2">
+                            <i class="ph-fill ph-sparkle"></i> Aspirant Profile
+                        </span>
+                        <h2 id="profile-heading" class="text-2xl font-bold">Welcome to Durgesh UPSC</h2>
+                        <p class="text-slate-300 text-sm mt-1">Configure your profile to personalize targets and track your Prelims readiness automatically.</p>
+                    </div>
+                    <div class="w-12 h-12 rounded-2xl bg-slate-800 border border-slate-700 flex items-center justify-center shrink-0">
+                        <i class="ph-duotone ph-identification-badge text-3xl text-emerald-400"></i>
+                    </div>
+                </div>
+
+                <form id="profile-form" onsubmit="app.saveProfile(event)" class="p-6 space-y-5">
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-1.5">Full Name <span class="text-rose-500">*</span></label>
+                        <input type="text" id="prof-name" required placeholder="e.g., Ananya Sharma" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-slate-900 focus:border-slate-900 outline-none transition text-sm">
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1.5">Target Exam Year</label>
+                            <select id="prof-year" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-slate-900 outline-none bg-white text-sm">
+                                <option value="2027">UPSC CSE 2027</option>
+                                <option value="2028">UPSC CSE 2028</option>
+                                <option value="2029">UPSC CSE 2029</option>
+                                <option value="2030">UPSC CSE 2030</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1.5">Daily MCQ Target</label>
+                            <input type="number" id="prof-target" min="5" max="200" value="20" required class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-slate-900 outline-none text-sm">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1.5">Optional Subject</label>
+                            <select id="prof-optional" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-slate-900 outline-none bg-white text-sm">
+                                <option value="PSIR">Political Science & IR (PSIR)</option>
+                                <option value="Anthropology">Anthropology</option>
+                                <option value="Sociology">Sociology</option>
+                                <option value="Geography">Geography</option>
+                                <option value="History">History</option>
+                                <option value="Public Administration">Public Administration</option>
+                                <option value="Economics">Economics</option>
+                                <option value="Mathematics">Mathematics</option>
+                                <option value="Undecided">Undecided / Other</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1.5">Preferred Focus Area</label>
+                            <select id="prof-focus" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-slate-900 outline-none bg-white text-sm">
+                                <option value="Polity">Polity & Governance</option>
+                                <option value="Economy">Indian Economy</option>
+                                <option value="Environment">Environment & Ecology</option>
+                                <option value="History">History & Art/Culture</option>
+                                <option value="Geography">Geography</option>
+                                <option value="Science & Tech">Science & Technology</option>
+                                <option value="Current Affairs">Current Affairs</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="pt-2 flex flex-col sm:flex-row gap-3 justify-between items-center border-t border-slate-100">
+                        <button type="submit" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm flex items-center justify-center gap-2 shadow-sm transition active:scale-95">
+                            <i class="ph-bold ph-check-circle text-emerald-400 text-lg"></i> Save Profile & Continue
+                        </button>
+                        <button type="button" onclick="app.confirmResetData()" class="w-full sm:w-auto px-4 py-2.5 rounded-xl text-rose-600 hover:bg-rose-50 font-semibold text-xs flex items-center justify-center gap-1.5 transition">
+                            <i class="ph ph-trash text-base"></i> Reset All Progress Data
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- 2. DASHBOARD / MY METRICS VIEW -->
+        <section id="view-dashboard" class="hidden fade-in space-y-6">
+            <!-- Greeting Banner & Daily Target -->
+            <div class="bg-slate-900 rounded-2xl p-5 sm:p-6 text-white shadow-sm relative overflow-hidden">
+                <div class="absolute right-0 top-0 -mr-10 -mt-10 w-44 h-44 rounded-full bg-emerald-500/10 blur-2xl pointer-events-none"></div>
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-5 relative z-10">
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2 mb-1.5">
+                            <span id="dash-target-year" class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">CSE 2027</span>
+                            <span id="dash-optional" class="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700">PSIR</span>
+                        </div>
+                        <h2 class="text-2xl sm:text-3xl font-bold tracking-tight">Hello, <span id="dash-name">Aspirant</span> 👋</h2>
+                        <p class="text-slate-300 text-sm mt-1">Focus Area: <strong id="dash-focus" class="text-white">Polity</strong> &bull; Keep practicing consistently to master Prelims elimination.</p>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <button onclick="app.navigate('setup')" class="w-full md:w-auto px-5 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm flex items-center justify-center gap-2 shadow-sm transition active:scale-95">
+                            <i class="ph-bold ph-play text-lg"></i> Start New Quiz
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Daily Target Progress Bar -->
+                <div class="mt-6 pt-5 border-t border-slate-800/80">
+                    <div class="flex items-center justify-between text-xs sm:text-sm mb-2">
+                        <span class="font-medium text-slate-300 flex items-center gap-1.5">
+                            <i class="ph-fill ph-target text-emerald-400"></i> Daily MCQ Target Progress
+                        </span>
+                        <span class="font-bold text-white"><span id="dash-daily-done">0</span> / <span id="dash-daily-goal">20</span> Questions (<span id="dash-daily-pct">0%</span>)</span>
+                    </div>
+                    <div class="w-full bg-slate-800 rounded-full h-2.5 overflow-hidden">
+                        <div id="dash-daily-bar" class="bg-gradient-to-r from-emerald-500 to-teal-400 h-full rounded-full transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- KPI Cards Grid -->
+            <div class="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
+                <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Tests Taken</span>
+                        <div class="w-8 h-8 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center"><i class="ph-bold ph-files"></i></div>
+                    </div>
+                    <div id="kpi-tests" class="text-2xl font-extrabold text-slate-900">0</div>
+                </div>
+                <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Accuracy</span>
+                        <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center"><i class="ph-bold ph-check-circle"></i></div>
+                    </div>
+                    <div id="kpi-accuracy" class="text-2xl font-extrabold text-emerald-600">0%</div>
+                </div>
+                <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Net Score</span>
+                        <div class="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center"><i class="ph-bold ph-trophy"></i></div>
+                    </div>
+                    <div id="kpi-score" class="text-2xl font-extrabold text-slate-900">0.00</div>
+                </div>
+                <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Attempted</span>
+                        <div class="w-8 h-8 rounded-lg bg-sky-50 text-sky-600 flex items-center justify-center"><i class="ph-bold ph-list-checks"></i></div>
+                    </div>
+                    <div id="kpi-attempted" class="text-2xl font-extrabold text-slate-900">0</div>
+                </div>
+                <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm col-span-2 lg:col-span-1">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Streak</span>
+                        <div class="w-8 h-8 rounded-lg bg-amber-50 text-amber-500 flex items-center justify-center"><i class="ph-fill ph-fire"></i></div>
+                    </div>
+                    <div class="text-2xl font-extrabold text-slate-900"><span id="kpi-streak">0</span> <span class="text-sm font-medium text-slate-500">days</span></div>
+                </div>
+            </div>
+
+            <!-- Subject-wise Analytics & Strengths -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+                <!-- Chart Card -->
+                <div class="lg:col-span-2 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-5">
+                    <div class="flex items-center justify-between mb-2">
+                        <div>
+                            <h3 class="font-bold text-slate-900">Subject-wise Accuracy</h3>
+                            <p class="text-xs text-slate-500">Performance across attempted UPSC GS subjects</p>
+                        </div>
+                    </div>
+                    <div class="relative h-64 w-full">
+                        <canvas id="subjectChart"></canvas>
+                    </div>
+
+                    <!-- Era-wise Accuracy Breakdown -->
+                    <div class="pt-4 border-t border-slate-100">
+                        <div class="flex items-center justify-between mb-3">
+                            <h4 class="font-bold text-slate-900 text-sm flex items-center gap-1.5">
+                                <i class="ph-bold ph-clock-counter-clockwise text-indigo-600"></i> Era-wise Accuracy Breakdown (1990–2026)
+                            </h4>
+                        </div>
+                        <div id="era-breakdown" class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                            <!-- Populated dynamically -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Strong Areas vs Needs Focus -->
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between gap-4">
+                    <div>
+                        <h3 class="font-bold text-slate-900 mb-3 flex items-center gap-1.5">
+                            <i class="ph-fill ph-compass text-slate-700"></i> Preparation Insights
+                        </h3>
+                        <div class="space-y-4">
+                            <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-100">
+                                <p class="text-xs font-bold uppercase tracking-wider text-emerald-700 mb-1.5 flex items-center gap-1">
+                                    <i class="ph-bold ph-trend-up"></i> Strong Areas (&ge;65%)
+                                </p>
+                                <div id="insight-strong" class="flex flex-wrap gap-1.5 text-xs text-emerald-900">
+                                    <span class="text-slate-500 italic">Attempt quizzes to unlock insights.</span>
+                                </div>
+                            </div>
+                            <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-100">
+                                <p class="text-xs font-bold uppercase tracking-wider text-amber-700 mb-1.5 flex items-center gap-1">
+                                    <i class="ph-bold ph-warning"></i> Needs Focus (&lt;65%)
+                                </p>
+                                <div id="insight-weak" class="flex flex-wrap gap-1.5 text-xs text-amber-900">
+                                    <span class="text-slate-500 italic">No weak areas identified yet.</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/70 text-xs text-slate-600">
+                        <strong class="text-slate-800">UPSC Marking Tip:</strong> With +2 / -0.66 negative marking, even a 33% accuracy on educated guesses breaks even. Focus on eliminating at least 2 options!
+                    </div>
+                </div>
+            </div>
+
+            <!-- Test History Table -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+                    <h3 class="font-bold text-slate-900">Recent Test History</h3>
+                    <span class="text-xs font-medium text-slate-500" id="history-count">0 tests</span>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-sm">
+                        <thead class="bg-slate-50 text-slate-500 text-xs uppercase tracking-wider border-b border-slate-200">
+                            <tr>
+                                <th class="px-5 py-3 font-semibold">Date &amp; Time</th>
+                                <th class="px-5 py-3 font-semibold">Subject / Quiz</th>
+                                <th class="px-5 py-3 font-semibold">Score</th>
+                                <th class="px-5 py-3 font-semibold">Accuracy</th>
+                                <th class="px-5 py-3 font-semibold text-right">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="history-tbody" class="divide-y divide-slate-100 text-slate-700">
+                            <tr>
+                                <td colspan="5" class="px-5 py-8 text-center text-slate-400 text-sm">No tests taken yet. Click "Start New Quiz" to begin!</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. QUIZ SETUP / CONFIGURATION VIEW -->
+        <section id="view-setup" class="hidden fade-in max-w-2xl mx-auto">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="bg-slate-900 px-6 py-5 text-white flex items-start justify-between gap-4">
+                    <div>
+                        <h2 class="text-xl font-bold flex items-center gap-2">
+                            <i class="ph-bold ph-sliders text-emerald-400"></i> Configure Prelims Mock Quiz
+                        </h2>
+                        <p class="text-slate-300 text-xs sm:text-sm mt-1">Filter authentic-style UPSC CSE PYQs (1990–2026) by era, specific year, and subject.</p>
+                    </div>
+                    <button onclick="app.openBankModal()" class="shrink-0 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-amber-300 flex items-center gap-1.5 transition">
+                        <i class="ph-bold ph-plus-circle"></i> Import Qs
+                    </button>
+                </div>
+
+                <div class="p-6 space-y-5">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-2">Year / Era Filter</label>
+                            <select id="cfg-era" onchange="app.updateMatchingCount()" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-slate-900 outline-none bg-white text-sm font-medium">
+                                <option value="All">All Years (1990–2026)</option>
+                                <option value="2020-2026">2020–2026 (Recent Pattern)</option>
+                                <option value="2011-2019">2011–2019 (CSAT Era)</option>
+                                <option value="2000-2010">2000–2010 (Classic GS)</option>
+                                <option value="1990-1999">1990–1999 (Foundation Era)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-2">Specific Year (Optional)</label>
+                            <select id="cfg-year" onchange="app.updateMatchingCount()" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-slate-900 outline-none bg-white text-sm font-medium">
+                                <option value="All">Any Year in Era</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-2">Select Subject</label>
+                        <select id="cfg-subject" onchange="app.updateMatchingCount()" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-slate-900 outline-none bg-white text-sm font-medium">
+                            <option value="All">All Subjects (Mixed Prelims Simulator)</option>
+                            <option value="Polity">Polity</option>
+                            <option value="History">History</option>
+                            <option value="Geography">Geography</option>
+                            <option value="Economy">Economy</option>
+                            <option value="Environment & Ecology">Environment &amp; Ecology</option>
+                            <option value="Science & Tech">Science &amp; Tech</option>
+                            <option value="Current Affairs">Current Affairs</option>
+                            <option value="Art & Culture">Art &amp; Culture</option>
+                        </select>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-2">Difficulty Level</label>
+                            <select id="cfg-difficulty" onchange="app.updateMatchingCount()" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-slate-900 outline-none bg-white text-sm font-medium">
+                                <option value="All">All Difficulties</option>
+                                <option value="Easy">Easy</option>
+                                <option value="Moderate">Moderate</option>
+                                <option value="Hard">Hard</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-2">Number of Questions</label>
+                            <select id="cfg-count" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-slate-900 outline-none bg-white text-sm font-medium">
+                                <option value="5">5 Questions (Quick Drill)</option>
+                                <option value="10" selected>10 Questions (Mini Mock)</option>
+                                <option value="20">20 Questions (Full Drill)</option>
+                                <option value="9999">All Matching Questions</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Dynamic Matching Count Badge & External Bank Status -->
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-between px-4 py-2.5 rounded-xl bg-indigo-50 border border-indigo-100 text-xs sm:text-sm">
+                            <span class="text-indigo-800 font-medium flex items-center gap-1.5">
+                                <i class="ph-bold ph-funnel"></i> Matching questions in bank:
+                            </span>
+                            <span id="cfg-match-count" class="font-extrabold text-indigo-900 bg-white px-2.5 py-0.5 rounded-lg border border-indigo-200">0</span>
+                        </div>
+                        <div id="setup-external-badge" class="hidden text-[11px] px-3 py-1.5 rounded-lg font-medium flex items-center justify-between gap-2"></div>
+                    </div>
+
+                    <!-- Marking Scheme Toggle -->
+                    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-4">
+                        <div>
+                            <p class="text-sm font-bold text-slate-800">Official UPSC Prelims Marking Scheme</p>
+                            <p class="text-xs text-slate-500 mt-0.5"><span class="text-emerald-600 font-semibold">+2.0</span> Correct &bull; <span class="text-rose-600 font-semibold">-0.66</span> Incorrect &bull; <span class="font-semibold">0</span> Unattempted</p>
+                        </div>
+                        <label class="relative inline-flex items-center cursor-pointer shrink-0">
+                            <input type="checkbox" id="cfg-negative" checked class="sr-only peer">
+                            <div class="w-11 h-6 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-500"></div>
+                        </label>
+                    </div>
+
+                    <button onclick="app.startQuiz()" class="w-full py-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm sm:text-base flex items-center justify-center gap-2 shadow-md transition active:scale-[0.98]">
+                        <i class="ph-bold ph-play-circle text-emerald-400 text-xl"></i> Start Timed Quiz
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. ACTIVE QUIZ ENGINE VIEW -->
+        <section id="view-quiz" class="hidden fade-in">
+            <!-- Quiz Sticky Sub-header -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-3.5 sm:p-4 mb-4 flex flex-wrap items-center justify-between gap-3 sticky top-20 z-30">
+                <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
+                    <span class="px-2.5 py-1 rounded-lg bg-slate-900 text-white text-xs font-bold" id="quiz-q-counter">Q 1 / 10</span>
+                    <span id="quiz-year-badge" class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 text-xs font-bold border border-emerald-200">2024</span>
+                    <span id="quiz-subject-badge" class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-semibold border border-indigo-100">Polity</span>
+                    <span id="quiz-diff-badge" class="hidden sm:inline-block px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 text-xs font-medium">Hard</span>
+                </div>
+                <div class="flex items-center gap-2.5">
+                    <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 font-mono font-bold text-sm">
+                        <i class="ph-bold ph-timer"></i> <span id="quiz-timer">12:00</span>
+                    </div>
+                    <button onclick="app.confirmSubmitQuiz()" class="px-4 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs sm:text-sm shadow-sm transition active:scale-95">
+                        Submit Test
+                    </button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-4 gap-5">
+                <!-- Question Area -->
+                <div class="lg:col-span-3 space-y-4">
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-7">
+                        <div id="quiz-question-text" class="text-slate-900 text-sm sm:text-base leading-relaxed font-medium whitespace-pre-line mb-6">
+                            Loading question...
+                        </div>
+                        <div id="quiz-options-container" class="space-y-3">
+                            <!-- Options rendered dynamically -->
+                        </div>
+                    </div>
+
+                    <!-- Quiz Action Controls -->
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-2.5">
+                        <div class="flex items-center gap-2">
+                            <button onclick="app.clearResponse()" class="px-3.5 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-600 text-xs font-semibold transition">
+                                Clear
+                            </button>
+                            <button id="btn-mark-review" onclick="app.toggleMarkReview()" class="px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-semibold flex items-center gap-1.5 transition">
+                                <i class="ph-bold ph-bookmark-simple"></i> <span>Mark for Review</span>
+                            </button>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button id="btn-prev" onclick="app.prevQuestion()" class="px-4 py-2 rounded-xl border border-slate-300 hover:bg-slate-100 disabled:opacity-40 text-slate-800 text-xs sm:text-sm font-semibold transition">
+                                Previous
+                            </button>
+                            <button id="btn-next" onclick="app.nextQuestion()" class="px-5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold shadow-sm transition">
+                                Next
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Question Palette Sidebar -->
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-4 h-fit">
+                    <div class="flex items-center justify-between">
+                        <h4 class="font-bold text-slate-900 text-sm">Question Palette</h4>
+                        <span id="palette-answered-count" class="text-xs font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-lg border border-emerald-200">0/10</span>
+                    </div>
+                    <div id="quiz-palette" class="grid grid-cols-5 sm:grid-cols-8 lg:grid-cols-5 gap-2">
+                        <!-- Palette buttons rendered dynamically -->
+                    </div>
+                    <div class="pt-3 border-t border-slate-100 grid grid-cols-2 gap-2 text-[11px] text-slate-600">
+                        <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-emerald-500 inline-block"></span> Answered</div>
+                        <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-amber-400 inline-block"></span> Marked</div>
+                        <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-slate-200 inline-block"></span> Unvisited/Skip</div>
+                        <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded border-2 border-slate-900 bg-white inline-block"></span> Current</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. POST-TEST RESULTS & ANSWER KEY REVIEW VIEW -->
+        <section id="view-review" class="hidden fade-in space-y-6">
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="bg-slate-900 px-6 py-6 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <span class="inline-block px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-bold mb-1.5">Test Report</span>
+                        <h2 id="rev-title" class="text-2xl font-bold">Prelims Mock Analysis</h2>
+                        <p id="rev-meta" class="text-slate-400 text-xs mt-1">Completed just now</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button onclick="app.navigate('dashboard')" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs sm:text-sm font-semibold border border-slate-700 transition">Dashboard</button>
+                        <button onclick="app.navigate('setup')" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs sm:text-sm font-bold transition">New Quiz</button>
+                    </div>
+                </div>
+
+                <!-- Score Breakdown -->
+                <div class="p-5 sm:p-6 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 bg-slate-50 border-b border-slate-200">
+                    <div class="bg-white p-3.5 rounded-xl border border-slate-200 text-center">
+                        <p class="text-[11px] font-bold uppercase text-slate-500">Net Score</p>
+                        <p id="rev-score" class="text-xl font-extrabold text-slate-900 mt-0.5">0.00 / 20</p>
+                    </div>
+                    <div class="bg-white p-3.5 rounded-xl border border-slate-200 text-center">
+                        <p class="text-[11px] font-bold uppercase text-slate-500">Accuracy</p>
+                        <p id="rev-accuracy" class="text-xl font-extrabold text-emerald-600 mt-0.5">0%</p>
+                    </div>
+                    <div class="bg-white p-3.5 rounded-xl border border-slate-200 text-center">
+                        <p class="text-[11px] font-bold uppercase text-slate-500">Attempted</p>
+                        <p id="rev-attempted" class="text-xl font-extrabold text-slate-800 mt-0.5">0</p>
+                    </div>
+                    <div class="bg-white p-3.5 rounded-xl border border-emerald-200 bg-emerald-50/40 text-center">
+                        <p class="text-[11px] font-bold uppercase text-emerald-700">Correct</p>
+                        <p id="rev-correct" class="text-xl font-extrabold text-emerald-600 mt-0.5">0</p>
+                    </div>
+                    <div class="bg-white p-3.5 rounded-xl border border-rose-200 bg-rose-50/40 text-center">
+                        <p class="text-[11px] font-bold uppercase text-rose-700">Incorrect</p>
+                        <p id="rev-incorrect" class="text-xl font-extrabold text-rose-600 mt-0.5">0</p>
+                    </div>
+                    <div class="bg-white p-3.5 rounded-xl border border-slate-200 text-center">
+                        <p class="text-[11px] font-bold uppercase text-slate-500">Skipped</p>
+                        <p id="rev-skipped" class="text-xl font-extrabold text-slate-600 mt-0.5">0</p>
+                    </div>
+                </div>
+
+                <!-- Detailed Explanations List -->
+                <div class="p-5 sm:p-6">
+                    <h3 class="font-bold text-slate-900 mb-4 flex items-center gap-2">
+                        <i class="ph-bold ph-book-open-text text-emerald-600"></i> Detailed Answer Key &amp; UPSC Explanations
+                    </h3>
+                    <div id="rev-questions-list" class="space-y-4">
+                        <!-- Question cards injected here -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ==================== MOBILE BOTTOM NAVIGATION ==================== -->
+    <nav class="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 z-40 px-2 py-1.5 flex items-center justify-around shadow-[0_-4px_12px_rgba(0,0,0,0.05)]">
+        <button onclick="app.navigate('dashboard')" data-nav="dashboard" class="nav-btn-mob flex flex-col items-center gap-0.5 px-4 py-1.5 rounded-xl text-slate-500 font-medium text-[11px]">
+            <i class="ph ph-chart-line-up text-xl"></i> Metrics
+        </button>
+        <button onclick="app.navigate('setup')" data-nav="setup" class="nav-btn-mob flex flex-col items-center gap-0.5 px-4 py-1.5 rounded-xl text-slate-500 font-medium text-[11px]">
+            <i class="ph ph-exam text-xl"></i> Quiz
+        </button>
+        <button onclick="app.navigate('profile')" data-nav="profile" class="nav-btn-mob flex flex-col items-center gap-0.5 px-4 py-1.5 rounded-xl text-slate-500 font-medium text-[11px]">
+            <i class="ph ph-user-circle text-xl"></i> Profile
+        </button>
+    </nav>
+
+    <!-- ==================== QR CODE ACCESS MODAL ==================== -->
+    <div id="qr-modal" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full shadow-2xl overflow-hidden fade-in">
+            <div class="bg-slate-900 px-5 py-4 text-white flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <i class="ph-bold ph-qr-code text-emerald-400 text-xl"></i>
+                    <h3 class="font-bold text-base">Scan to Open Portal</h3>
+                </div>
+                <button onclick="app.closeQRModal()" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 flex items-center justify-center transition">
+                    <i class="ph-bold ph-x text-sm"></i>
+                </button>
+            </div>
+            <div class="p-6 text-center space-y-4">
+                <p class="text-xs text-slate-500">Students can scan this QR code with their phone camera to immediately access the MCQ portal.</p>
+                <div id="qrcode" class="flex justify-center py-2"></div>
+                <div class="bg-slate-100 rounded-xl p-2 flex items-center gap-2 border border-slate-200">
+                    <input id="qr-url-input" type="text" readonly class="bg-transparent text-xs text-slate-600 flex-1 outline-none px-1 truncate">
+                    <button onclick="app.copyPortalLink()" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold shrink-0 transition">
+                        Copy
+                    </button>
+                </div>
+                <button onclick="app.downloadQR()" class="w-full py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-bold text-sm flex items-center justify-center gap-2 transition">
+                    <i class="ph-bold ph-download-simple"></i> Download QR Code Image
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== QUESTION BANK MANAGER & BULK IMPORTER MODAL ==================== -->
+    <div id="bank-modal" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-2xl w-full shadow-2xl overflow-hidden fade-in max-h-[92vh] flex flex-col">
+            <div class="bg-slate-900 px-5 py-4 text-white flex items-center justify-between shrink-0">
+                <div class="flex items-center gap-2">
+                    <i class="ph-bold ph-database text-amber-400 text-xl"></i>
+                    <h3 class="font-bold text-base">Manage &amp; Bulk Import Questions (1990–2026)</h3>
+                </div>
+                <button onclick="app.closeBankModal()" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 flex items-center justify-center transition">
+                    <i class="ph-bold ph-x text-sm"></i>
+                </button>
+            </div>
+            <div class="p-5 sm:p-6 overflow-y-auto space-y-5 text-sm">
+                <!-- Stats -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
+                    <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                        <p class="text-[11px] font-bold uppercase text-slate-500">Total Bank</p>
+                        <p id="bank-stat-total" class="text-xl font-extrabold text-slate-900">0</p>
+                    </div>
+                    <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200">
+                        <p class="text-[11px] font-bold uppercase text-emerald-700">Built-in PYQs</p>
+                        <p id="bank-stat-builtin" class="text-xl font-extrabold text-emerald-700">0</p>
+                    </div>
+                    <div class="p-3 rounded-xl bg-sky-50 border border-sky-200">
+                        <p class="text-[11px] font-bold uppercase text-sky-700">Hosted JSON</p>
+                        <p id="bank-stat-external" class="text-xl font-extrabold text-sky-700">0</p>
+                    </div>
+                    <div class="p-3 rounded-xl bg-amber-50 border border-amber-200">
+                        <p class="text-[11px] font-bold uppercase text-amber-700">Imported Local</p>
+                        <p id="bank-stat-custom" class="text-xl font-extrabold text-amber-700">0</p>
+                    </div>
+                </div>
+
+                <!-- Hosted JSON Auto-Loader Status -->
+                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs font-bold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
+                            <i class="ph-bold ph-cloud-arrow-down text-sky-600 text-base"></i> Hosted GitHub JSON Files
+                        </span>
+                        <button onclick="app.loadExternalQuestionBanks()" class="px-2.5 py-1 rounded-lg bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 text-[11px] font-semibold flex items-center gap-1 transition">
+                            <i class="ph-bold ph-arrows-clockwise"></i> Reload
+                        </button>
+                    </div>
+                    <div id="bank-external-status" class="space-y-1.5 text-xs text-slate-600">
+                        <span>Checking hosted JSON files...</span>
+                    </div>
+                </div>
+
+                <!-- Important Note -->
+                <div class="p-3.5 rounded-xl bg-indigo-50 border border-indigo-200 text-xs text-indigo-900 leading-relaxed flex items-start gap-2.5">
+                    <i class="ph-fill ph-info text-indigo-600 text-lg shrink-0 mt-0.5"></i>
+                    <div>
+                        <strong>How to share PYQs with all students:</strong> Upload your <code class="bg-white px-1 rounded border border-indigo-200">.json</code> file to the GitHub repository root alongside <code class="bg-white px-1 rounded border border-indigo-200">index.html</code> and list its filename inside <code class="bg-white px-1 rounded border border-indigo-200">EXTERNAL_QUESTION_FILES</code>. Questions imported via the form below are stored only in <strong>this browser's localStorage</strong>.
+                    </div>
+                </div>
+
+                <!-- Quick Templates & Export -->
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="app.downloadSampleCSV()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold flex items-center gap-1.5 transition">
+                        <i class="ph-bold ph-file-csv text-emerald-600 text-base"></i> Download Sample CSV Template
+                    </button>
+                    <button onclick="app.exportBankJSON()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold flex items-center gap-1.5 transition">
+                        <i class="ph-bold ph-export text-indigo-600 text-base"></i> Export Bank as JSON
+                    </button>
+                    <button onclick="app.confirmClearImported()" class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold flex items-center gap-1.5 transition ml-auto">
+                        <i class="ph-bold ph-trash"></i> Clear Imported
+                    </button>
+                </div>
+
+                <!-- File Upload -->
+                <div class="space-y-2">
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-600">Upload JSON or CSV File</label>
+                    <input type="file" id="bank-file-input" accept=".json,.csv" onchange="app.handleBankFileUpload(event)" class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-slate-900 file:text-white hover:file:bg-slate-800 cursor-pointer border border-slate-200 rounded-xl p-1.5 bg-slate-50">
+                </div>
+
+                <!-- Paste Area -->
+                <div class="space-y-2">
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-600">Or Paste JSON Array / CSV Text</label>
+                    <textarea id="bank-paste-area" rows="5" placeholder='[{"year":2024,"subject":"Polity","difficulty":"Moderate","question":"...","options":["A","B","C","D"],"correctIndex":0,"explanation":"..."}]' class="w-full p-3 rounded-xl border border-slate-300 font-mono text-xs outline-none focus:ring-2 focus:ring-slate-900"></textarea>
+                    <div id="bank-import-feedback" class="hidden text-xs font-semibold p-2.5 rounded-lg"></div>
+                    <button onclick="app.importPastedBank()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition">
+                        <i class="ph-bold ph-upload-simple"></i> Validate &amp; Import Questions
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== CUSTOM CONFIRM / MESSAGE MODAL ==================== -->
+    <div id="custom-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl fade-in space-y-4">
+            <div class="flex items-start gap-3">
+                <div id="modal-icon" class="w-10 h-10 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center shrink-0">
+                    <i class="ph-bold ph-warning text-xl"></i>
+                </div>
+                <div>
+                    <h4 id="modal-title" class="font-bold text-slate-900 text-base">Confirm Action</h4>
+                    <p id="modal-message" class="text-xs sm:text-sm text-slate-600 mt-1">Are you sure?</p>
+                </div>
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+                <button id="modal-cancel-btn" onclick="app.closeCustomModal()" class="px-4 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-semibold">Cancel</button>
+                <button id="modal-confirm-btn" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="hidden fixed top-20 right-4 z-50 bg-slate-900 text-white px-4 py-2.5 rounded-xl shadow-lg text-xs font-semibold flex items-center gap-2 border border-slate-700 fade-in">
+        <i class="ph-fill ph-check-circle text-emerald-400 text-base"></i>
+        <span id="toast-msg">Done!</span>
+    </div>
+
+    <!-- ==================== APPLICATION LOGIC ==================== -->
+    <script>
+        /**
+         * =========================================================================
+         * QUESTION_BANK (1990–2026 UPSC CSE Prelims Representative PYQs)
+         * =========================================================================
+         * HOW TO ADD MORE QUESTIONS DIRECTLY IN CODE:
+         * Append a new object to the QUESTION_BANK array below with this schema:
+         * {
+         *   id: "pyq-2026-001",          // Unique string or number
+         *   year: 2026,                  // Integer from 1990 to 2026
+         *   subject: "Polity",           // Polity | History | Geography | Economy |
+         *                                // Environment & Ecology | Science & Tech |
+         *                                // Current Affairs | Art & Culture
+         *   difficulty: "Moderate",      // Easy | Moderate | Hard
+         *   question: "Question text...",
+         *   options: ["Opt A", "Opt B", "Opt C", "Opt D"], // Array of 4 strings
+         *   correctIndex: 0,             // 0, 1, 2, or 3
+         *   explanation: "Detailed UPSC explanation..."
+         * }
+         * Tip: You can also use the "Manage / Import Qs" button in the UI to bulk
+         * import JSON/CSV files and export the combined bank back to paste here.
+         */
+        const QUESTION_BANK = [
+            // --- ERA: 2020–2026 ---
+            { id: "pyq-2026-1", year: 2026, subject: "Polity", difficulty: "Hard", question: "Consider the following statements regarding the 'Basic Structure Doctrine' of the Indian Constitution:\n1. The Constitution explicitly defines the term 'Basic Structure' under Article 368.\n2. It was formally propounded in the Kesavananda Bharati case (1973).\n3. Judicial review and Secularism are recognized parts of the Basic Structure.\n\nHow many of the statements given above are correct?", options: ["Only one", "Only two", "All three", "None"], correctIndex: 1, explanation: "Statement 1 is incorrect: The Constitution nowhere defines 'Basic Structure'; it is a judicial innovation. Statements 2 and 3 are correct." },
+            { id: "pyq-2025-1", year: 2025, subject: "Economy", difficulty: "Hard", question: "Consider the following statements regarding the RBI's Monetary Policy Framework:\n1. Raising the Cash Reserve Ratio (CRR) increases the lendable resources of commercial banks.\n2. Statutory Liquidity Ratio (SLR) can be maintained in cash, gold, and approved government securities.\n3. The Repo Rate is higher than the Standing Deposit Facility (SDF) rate.\n\nHow many of the statements given above are correct?", options: ["Only one", "Only two", "All three", "None"], correctIndex: 1, explanation: "Statement 1 is incorrect because raising CRR locks more cash with the RBI, reducing liquidity. Statements 2 and 3 are correct." },
+            { id: "pyq-2025-2", year: 2025, subject: "Science & Tech", difficulty: "Moderate", question: "Why is the Sun-Earth Lagrange Point 1 (L1) preferred for solar observation missions such as Aditya-L1?", options: ["It is completely shielded from all solar radiation.", "A satellite there has an uninterrupted view of the Sun without eclipses.", "It lies within Earth's stratosphere allowing easy servicing.", "Gravitational forces vanish entirely at L1."], correctIndex: 1, explanation: "At L1 (~1.5 million km from Earth), the satellite stays in a halo orbit providing a continuous, unobstructed view of the Sun free from occultations or eclipses." },
+            { id: "pyq-2024-1", year: 2024, subject: "Environment & Ecology", difficulty: "Hard", question: "Consider the following pairs of Protected Areas and States/UTs:\n1. Keibul Lamjao National Park : Manipur\n2. Hemis National Park : Himachal Pradesh\n3. Silent Valley National Park : Kerala\n4. Namdapha National Park : Arunachal Pradesh\n\nHow many of the pairs are correctly matched?", options: ["Only one pair", "Only two pairs", "Only three pairs", "All four pairs"], correctIndex: 2, explanation: "Hemis National Park is located in Ladakh, not Himachal Pradesh. The other three pairs are correctly matched." },
+            { id: "pyq-2024-2", year: 2024, subject: "Current Affairs", difficulty: "Moderate", question: "Consider the following statements regarding India's Digital Public Infrastructure (DPI):\n1. Unified Payments Interface (UPI) is operated by the NPCI.\n2. DigiLocker is an initiative under the Digital India programme providing authentic digital documents.\n\nWhich of the statements given above is/are correct?", options: ["1 only", "2 only", "Both 1 and 2", "Neither 1 nor 2"], correctIndex: 2, explanation: "Both statements are correct. NPCI operates UPI, and DigiLocker is a flagship MeitY initiative." },
+            { id: "pyq-2023-1", year: 2023, subject: "Polity", difficulty: "Moderate", question: "In essence, what does 'Due Process of Law' mean?", options: ["The principle of natural justice", "The procedure established by law", "Fair application of law", "Equality before law"], correctIndex: 2, explanation: "'Due Process of Law' not only checks if a law exists to deprive life/liberty, but also ensures the law itself is fair, just, and reasonable." },
+            { id: "pyq-2023-2", year: 2023, subject: "Art & Culture", difficulty: "Moderate", question: "With reference to ancient India, the term 'Dhanyakataka' was a prominent Buddhist centre under the Mahasanghikas in which region?", options: ["Andhra", "Gandhara", "Kalinga", "Magadha"], correctIndex: 0, explanation: "Dhanyakataka (modern Amaravati in Andhra Pradesh) was a major Mahasanghika Buddhist centre under the Satavahanas." },
+            { id: "pyq-2022-1", year: 2022, subject: "Economy", difficulty: "Moderate", question: "In the context of the Indian economy, 'Crowding Out Effect' occurs when:", options: ["Foreign portfolio investment appreciates the rupee rapidly.", "High government borrowing raises interest rates and reduces private investment.", "Inflation erodes fixed-income household savings.", "Banks halt lending due to rising NPAs."], correctIndex: 1, explanation: "Heavy government borrowing absorbs domestic savings, raising real interest rates and crowding out private sector borrowing." },
+            { id: "pyq-2021-1", year: 2021, subject: "Science & Tech", difficulty: "Easy", question: "What is the primary application of CRISPR-Cas9 technology in biotechnology?", options: ["Satellite propulsion in Low Earth Orbit", "Precise genome editing / DNA modification", "Quantum cryptography for banking", "Desalination of seawater"], correctIndex: 1, explanation: "CRISPR-Cas9 acts like molecular scissors to precisely cut and edit DNA sequences." },
+            { id: "pyq-2020-1", year: 2020, subject: "Geography", difficulty: "Moderate", question: "With reference to the Indian Monsoon:\n1. El Niño is generally associated with a weaker Southwest Monsoon over India.\n2. A positive Indian Ocean Dipole (IOD) favors above-normal rainfall over India.\n\nWhich of the statements given above is/are correct?", options: ["1 only", "2 only", "Both 1 and 2", "Neither 1 nor 2"], correctIndex: 2, explanation: "Both statements are correct and describe key teleconnections affecting Indian monsoon rainfall." },
+
+            // --- ERA: 2011–2019 ---
+            { id: "pyq-2019-1", year: 2019, subject: "Polity", difficulty: "Moderate", question: "Which Article of the Constitution of India safeguards one's right to marry the person of one's choice?", options: ["Article 19", "Article 21", "Article 25", "Article 29"], correctIndex: 1, explanation: "In the Hadiya case (Shafin Jahan vs Asokan K.M.), the Supreme Court held that the right to marry a person of one's choice is integral to Article 21." },
+            { id: "pyq-2019-2", year: 2019, subject: "Current Affairs", difficulty: "Easy", question: "Which international organization publishes the annual 'Global Gender Gap Report'?", options: ["UNDP", "World Economic Forum (WEF)", "World Bank", "IMF"], correctIndex: 1, explanation: "The World Economic Forum (WEF) publishes the Global Gender Gap Report annually." },
+            { id: "pyq-2018-1", year: 2018, subject: "History", difficulty: "Moderate", question: "Regarding Wood's Despatch of 1854, which of the following was NOT one of its recommendations?", options: ["Grants-in-aid system to encourage private enterprise", "Establishment of universities on the model of London University", "English as the medium of instruction at all levels including primary", "Promotion of female education"], correctIndex: 2, explanation: "Wood's Despatch recommended vernacular languages at the primary level, Anglo-vernacular at high school, and English for higher education." },
+            { id: "pyq-2017-1", year: 2017, subject: "Art & Culture", difficulty: "Moderate", question: "The painting of Bodhisattva Padmapani is one of the most famous and oft-illustrated paintings at:", options: ["Ajanta", "Badami", "Bagh", "Ellora"], correctIndex: 0, explanation: "The mural of Bodhisattva Padmapani holding a lotus is located in Cave 1 of the Ajanta Caves in Maharashtra." },
+            { id: "pyq-2016-1", year: 2016, subject: "Environment & Ecology", difficulty: "Moderate", question: "The 'Montreux Record' under the Ramsar Convention is a register of:", options: ["Wetlands achieving zero plastic pollution", "Wetlands where ecological character has changed or is likely to change due to human interference", "Mangroves under UN peacekeeping", "Ecotourism certified wetlands"], correctIndex: 1, explanation: "Keoladeo National Park (Rajasthan) and Loktak Lake (Manipur) are Indian wetlands on the Montreux Record." },
+            { id: "pyq-2015-1", year: 2015, subject: "History", difficulty: "Moderate", question: "With reference to the Rowlatt Satyagraha, which of the following statements is correct?", options: ["It was launched to protest the partition of Bengal.", "It used the Home Rule Leagues for mobilization.", "It aimed to repeal the Anarchical and Revolutionary Crimes Act of 1919.", "It was launched exclusively in Bombay Presidency."], correctIndex: 2, explanation: "The Rowlatt Act (officially Anarchical and Revolutionary Crimes Act, 1919) allowed detention without trial, triggering Gandhi's Rowlatt Satyagraha." },
+            { id: "pyq-2014-1", year: 2014, subject: "Geography", difficulty: "Easy", question: "Which one of the following ocean currents is a cold current?", options: ["Kuroshio Current", "Gulf Stream", "Humboldt (Peru) Current", "Agulhas Current"], correctIndex: 2, explanation: "The Humboldt (Peru) Current flows northward along the western coast of South America and is a cold current." },
+            { id: "pyq-2013-1", year: 2013, subject: "Polity", difficulty: "Easy", question: "Which parliamentary committee consists exclusively of members from the Lok Sabha?", options: ["Public Accounts Committee", "Estimates Committee", "Committee on Public Undertakings", "Committee on Empowerment of Women"], correctIndex: 1, explanation: "The Estimates Committee has 30 members, all from the Lok Sabha." },
+            { id: "pyq-2012-1", year: 2012, subject: "Economy", difficulty: "Moderate", question: "Which of the following is most likely to cause inflation in an economy?", options: ["Repayment of public debt", "Borrowing from the public to finance a budget deficit", "Creation of new money to finance a budget deficit", "Increase in the repo rate by the central bank"], correctIndex: 2, explanation: "Monetizing the deficit (printing new money) directly expands money supply without immediately raising output, causing demand-pull inflation." },
+            { id: "pyq-2011-1", year: 2011, subject: "Environment & Ecology", difficulty: "Easy", question: "Which of the following is an in-situ method of biodiversity conservation?", options: ["Botanical garden", "Cryopreservation", "Biosphere Reserve", "Seed bank"], correctIndex: 2, explanation: "Biosphere Reserves protect species in their natural habitat (in-situ), whereas botanical gardens, cryopreservation, and seed banks are ex-situ." },
+
+            // --- ERA: 2000–2010 ---
+            { id: "pyq-2010-1", year: 2010, subject: "History", difficulty: "Moderate", question: "With reference to the Indus Valley Civilization:\n1. Harappan seals were predominantly made of iron.\n2. The citadel was usually built on a higher platform west of the lower town.\n3. Both Harappa and Mohenjo-daro showed uniformity in brick dimensions.\n\nWhich of the statements are correct?", options: ["1 and 2 only", "2 and 3 only", "1 and 3 only", "1, 2 and 3"], correctIndex: 1, explanation: "Harappans did not use iron; seals were mainly steatite (soapstone). Statements 2 and 3 are correct." },
+            { id: "pyq-2009-1", year: 2009, subject: "Geography", difficulty: "Easy", question: "Which one of the following rivers originates near Amarkantak Plateau?", options: ["Betwa", "Narmada", "Tapti", "Mahanadi"], correctIndex: 1, explanation: "The Narmada River originates from the Amarkantak Plateau in Madhya Pradesh." },
+            { id: "pyq-2008-1", year: 2008, subject: "Art & Culture", difficulty: "Moderate", question: "The 'Sangeet Natak Akademi' recognizes how many classical dance forms of India?", options: ["Six", "Seven", "Eight", "Ten"], correctIndex: 2, explanation: "Sangeet Natak Akademi recognizes eight classical dance forms: Bharatanatyam, Kathak, Kathakali, Kuchipudi, Odissi, Manipuri, Mohiniyattam, and Sattriya." },
+            { id: "pyq-2007-1", year: 2007, subject: "Polity", difficulty: "Easy", question: "Which Article of the Constitution empowers the President to promulgate Ordinances during the recess of Parliament?", options: ["Article 110", "Article 123", "Article 143", "Article 213"], correctIndex: 1, explanation: "Article 123 empowers the President; Article 213 empowers the Governor." },
+            { id: "pyq-2005-1", year: 2005, subject: "Economy", difficulty: "Moderate", question: "In India, the concept of 'Minimum Support Price (MSP)' for crops is recommended by:", options: ["NABARD", "FCI", "CACP", "NITI Aayog"], correctIndex: 2, explanation: "The Commission for Agricultural Costs and Prices (CACP) recommends MSPs to the Cabinet Committee on Economic Affairs (CCEA)." },
+            { id: "pyq-2003-1", year: 2003, subject: "Science & Tech", difficulty: "Easy", question: "Which vitamin is primarily responsible for blood clotting in the human body?", options: ["Vitamin A", "Vitamin C", "Vitamin D", "Vitamin K"], correctIndex: 3, explanation: "Vitamin K is essential for the synthesis of prothrombin and other clotting factors in the liver." },
+            { id: "pyq-2001-1", year: 2001, subject: "History", difficulty: "Moderate", question: "The 'Ilbert Bill Controversy' (1883) during the viceroyalty of Lord Ripon was related to:", options: ["Restrictions on the vernacular press", "Empowering Indian judges to try European British subjects", "Lowering the maximum age for ICS exams", "Partitioning Bengal Presidency"], correctIndex: 1, explanation: "The Ilbert Bill sought judicial equality by allowing senior Indian magistrates to try European subjects." },
+            { id: "pyq-2000-1", year: 2000, subject: "Geography", difficulty: "Easy", question: "The Tropic of Cancer passes through how many Indian states?", options: ["Six", "Seven", "Eight", "Nine"], correctIndex: 2, explanation: "It passes through 8 states: Gujarat, Rajasthan, Madhya Pradesh, Chhattisgarh, Jharkhand, West Bengal, Tripura, and Mizoram." },
+
+            // --- ERA: 1990–1999 ---
+            { id: "pyq-1999-1", year: 1999, subject: "Polity", difficulty: "Easy", question: "Which Constitutional Amendment Act gave constitutional status to Panchayati Raj Institutions?", options: ["42nd Amendment", "61st Amendment", "73rd Amendment", "74th Amendment"], correctIndex: 2, explanation: "The 73rd Constitutional Amendment Act, 1992 added Part IX and the 11th Schedule to the Constitution." },
+            { id: "pyq-1998-1", year: 1998, subject: "History", difficulty: "Easy", question: "Who among the following was the founder of the 'Servants of India Society' in 1905?", options: ["Bal Gangadhar Tilak", "Gopal Krishna Gokhale", "Lala Lajpat Rai", "Mahadev Govind Ranade"], correctIndex: 1, explanation: "Gopal Krishna Gokhale founded the Servants of India Society in Pune in 1905 to train Indians for public service." },
+            { id: "pyq-1996-1", year: 1996, subject: "Geography", difficulty: "Easy", question: "Which type of soil in India is known as 'Regur Soil' and is ideal for cotton cultivation?", options: ["Alluvial soil", "Black soil", "Red soil", "Laterite soil"], correctIndex: 1, explanation: "Black (Regur) soil has high clay content and moisture retention, making it ideal for cotton." },
+            { id: "pyq-1995-1", year: 1995, subject: "Economy", difficulty: "Easy", question: "Which committee recommended the major banking sector reforms in India in 1991?", options: ["Rangarajan Committee", "Narasimham Committee", "Kelkar Committee", "Sarkaria Committee"], correctIndex: 1, explanation: "The Narasimham Committee (I in 1991, II in 1998) laid the blueprint for banking sector liberalization." },
+            { id: "pyq-1994-1", year: 1994, subject: "Environment & Ecology", difficulty: "Easy", question: "Which gas is primarily responsible for the depletion of the stratospheric ozone layer?", options: ["Carbon dioxide", "Methane", "Chlorofluorocarbons (CFCs)", "Nitrous oxide"], correctIndex: 2, explanation: "CFCs release chlorine radicals under UV light, catalytically destroying ozone molecules." },
+            { id: "pyq-1993-1", year: 1993, subject: "Art & Culture", difficulty: "Moderate", question: "The earliest surviving specimen of the 'Gandhara School of Art' combines Indian themes with the artistic influence of:", options: ["Chinese and Persian styles", "Greco-Roman styles", "Mesopotamian styles", "Egyptian styles"], correctIndex: 1, explanation: "Gandhara art flourished under the Kushanas and is known as Greco-Buddhist art." },
+            { id: "pyq-1991-1", year: 1991, subject: "Polity", difficulty: "Easy", question: "The phrase 'Satyameva Jayate' inscribed on the National Emblem of India is taken from:", options: ["Rigveda", "Mundaka Upanishad", "Bhagavad Gita", "Manusmriti"], correctIndex: 1, explanation: "'Satyameva Jayate' (Truth alone triumphs) is taken from the Mundaka Upanishad." },
+            { id: "pyq-1990-1", year: 1990, subject: "Science & Tech", difficulty: "Easy", question: "Which instrument is used to measure atmospheric pressure?", options: ["Hygrometer", "Barometer", "Anemometer", "Seismograph"], correctIndex: 1, explanation: "A barometer measures atmospheric pressure, a hygrometer measures humidity, and an anemometer measures wind speed." }
+        ];
+
+        const STORAGE_KEY_PROFILE = 'sankalp_upsc_profile_v1';
+        const STORAGE_KEY_HISTORY = 'sankalp_upsc_history_v1';
+        const STORAGE_KEY_CUSTOM_BANK = 'sankalp_upsc_custom_bank_v1';
+
+        // External PYQ JSON files hosted in the same folder as index.html (e.g., GitHub Pages root).
+        // To add future batches, upload the .json file to your repo root and add its filename here.
+        const EXTERNAL_QUESTION_FILES = [
+            'upsc_pyqs_2013_2026.json'
+        ];
+
+        const app = {
+            profile: null,
+            history: [],
+            externalQuestions: [],
+            externalLoadStatus: {
+                loading: false,
+                loadedFiles: [],
+                failedFiles: []
+            },
+            customQuestions: [],
+            chartInstance: null,
+            qrInstance: null,
+
+            // Active quiz state
+            quiz: {
+                questions: [],
+                responses: {},      // index -> optionIndex
+                marked: new Set(),  // set of question indices
+                currentIndex: 0,
+                timerId: null,
+                secondsLeft: 0,
+                negativeMarking: true,
+                subjectLabel: 'All'
+            },
+
+            getAllQuestions() {
+                const merged = [...QUESTION_BANK, ...this.externalQuestions, ...this.customQuestions];
+                const seen = new Set();
+                return merged.filter(q => {
+                    const key = q.id ? String(q.id) : `${q.year}|${q.question}`;
+                    if (seen.has(key)) return false;
+                    seen.add(key);
+                    return true;
+                });
+            },
+
+            getEraForYear(year) {
+                const y = Number(year);
+                if (y >= 2020) return '2020-2026';
+                if (y >= 2011) return '2011-2019';
+                if (y >= 2000) return '2000-2010';
+                return '1990-1999';
+            },
+
+            init() {
+                this.loadData();
+                this.populateYearDropdown();
+                this.updateMatchingCount();
+                if (!this.profile) {
+                    this.navigate('profile');
+                } else {
+                    this.updateHeaderUser();
+                    this.navigate('dashboard');
+                }
+                // Automatically fetch hosted JSON question banks in the background
+                this.loadExternalQuestionBanks();
+            },
+
+            async loadExternalQuestionBanks() {
+                this.externalLoadStatus = {
+                    loading: true,
+                    loadedFiles: [],
+                    failedFiles: []
+                };
+                this.updateExternalStatusUI();
+
+                if (EXTERNAL_QUESTION_FILES.length === 0) {
+                    this.externalLoadStatus.loading = false;
+                    this.updateExternalStatusUI();
+                    return;
+                }
+
+                // Gracefully skip fetch when opened directly from disk (file:// protocol blocks fetch via CORS)
+                if (window.location.protocol === 'file:') {
+                    this.externalLoadStatus.loading = false;
+                    this.externalLoadStatus.failedFiles = EXTERNAL_QUESTION_FILES.map(file => ({
+                        file,
+                        reason: 'Opened locally via file://. Host on GitHub Pages or a local server to auto-load JSON.'
+                    }));
+                    this.updateExternalStatusUI();
+                    return;
+                }
+
+                const loadedQuestions = [];
+                const results = await Promise.allSettled(
+                    EXTERNAL_QUESTION_FILES.map(async (file) => {
+                        const res = await fetch(file, { cache: 'no-cache' });
+                        if (!res.ok) {
+                            throw new Error(`HTTP ${res.status} (${res.statusText || 'Not Found'})`);
+                        }
+                        const data = await res.json();
+                        const rawArr = Array.isArray(data)
+                            ? data
+                            : (Array.isArray(data.questions) ? data.questions : [data]);
+                        const valid = rawArr
+                            .map((item, idx) => this.normalizeQuestionObj(item, `${file}-${idx}`))
+                            .filter(Boolean);
+                        return { file, valid, skipped: rawArr.length - valid.length };
+                    })
+                );
+
+                results.forEach((result, idx) => {
+                    const file = EXTERNAL_QUESTION_FILES[idx];
+                    if (result.status === 'fulfilled') {
+                        loadedQuestions.push(...result.value.valid);
+                        this.externalLoadStatus.loadedFiles.push({
+                            file,
+                            count: result.value.valid.length,
+                            skipped: result.value.skipped
+                        });
+                    } else {
+                        const reason = result.reason?.message || 'Failed to fetch or parse JSON';
+                        console.warn(`Could not load external PYQ file "${file}":`, result.reason);
+                        this.externalLoadStatus.failedFiles.push({ file, reason });
+                    }
+                });
+
+                this.externalQuestions = loadedQuestions;
+                this.externalLoadStatus.loading = false;
+
+                this.updateBankStats();
+                this.updateMatchingCount();
+                this.updateExternalStatusUI();
+
+                if (loadedQuestions.length > 0) {
+                    const fileCount = this.externalLoadStatus.loadedFiles.length;
+                    this.showToast(`Loaded ${loadedQuestions.length} PYQs from ${fileCount} hosted JSON file${fileCount === 1 ? '' : 's'}!`);
+                }
+            },
+
+            updateExternalStatusUI() {
+                const statusBox = document.getElementById('bank-external-status');
+                const setupBadge = document.getElementById('setup-external-badge');
+                const { loading, loadedFiles, failedFiles } = this.externalLoadStatus;
+
+                if (statusBox) {
+                    if (loading) {
+                        statusBox.innerHTML = '<div class="flex items-center gap-1.5 text-sky-700 font-medium"><i class="ph-bold ph-spinner animate-spin"></i> Loading hosted JSON question banks...</div>';
+                    } else if (loadedFiles.length === 0 && failedFiles.length === 0) {
+                        statusBox.innerHTML = '<p class="text-slate-500 italic">No external JSON files configured in EXTERNAL_QUESTION_FILES.</p>';
+                    } else {
+                        const okRows = loadedFiles.map(f => `
+                            <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800">
+                                <span class="font-mono font-semibold truncate">${f.file}</span>
+                                <span class="shrink-0 font-bold">${f.count} Qs loaded${f.skipped > 0 ? ` (${f.skipped} skipped)` : ''}</span>
+                            </div>
+                        `).join('');
+                        const errRows = failedFiles.map(f => `
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1 px-2.5 py-1.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-800">
+                                <span class="font-mono font-semibold truncate">${f.file}</span>
+                                <span class="text-[11px] opacity-90">${f.reason}</span>
+                            </div>
+                        `).join('');
+                        statusBox.innerHTML = okRows + errRows;
+                    }
+                }
+
+                if (setupBadge) {
+                    const extTotal = loadedFiles.reduce((sum, f) => sum + f.count, 0);
+                    if (loading) {
+                        setupBadge.className = 'text-[11px] px-3 py-1.5 rounded-lg font-medium flex items-center justify-between gap-2 bg-sky-50 border border-sky-200 text-sky-800';
+                        setupBadge.innerHTML = '<span class="flex items-center gap-1.5"><i class="ph-bold ph-spinner animate-spin"></i> Loading hosted PYQ bank...</span>';
+                    } else if (extTotal > 0) {
+                        setupBadge.className = 'text-[11px] px-3 py-1.5 rounded-lg font-medium flex items-center justify-between gap-2 bg-emerald-50 border border-emerald-200 text-emerald-800';
+                        setupBadge.innerHTML = `<span class="flex items-center gap-1.5"><i class="ph-fill ph-check-circle text-emerald-600"></i> Auto-loaded <strong>${extTotal}</strong> PYQs from ${loadedFiles.map(f => f.file).join(', ')}</span>`;
+                    } else if (failedFiles.length > 0) {
+                        setupBadge.className = 'text-[11px] px-3 py-1.5 rounded-lg font-medium flex items-center justify-between gap-2 bg-amber-50 border border-amber-200 text-amber-800';
+                        setupBadge.innerHTML = `<span class="flex items-center gap-1.5"><i class="ph-fill ph-warning-circle text-amber-600"></i> Hosted file <code>${failedFiles[0].file}</code> not detected yet. Using ${QUESTION_BANK.length + this.customQuestions.length} built-in/local Qs.</span>`;
+                    } else {
+                        setupBadge.classList.add('hidden');
+                    }
+                }
+            },
+
+            populateYearDropdown() {
+                const sel = document.getElementById('cfg-year');
+                if (!sel) return;
+                let opts = '<option value="All">Any Year in Era</option>';
+                for (let y = 2026; y >= 1990; y--) {
+                    opts += `<option value="${y}">${y}</option>`;
+                }
+                sel.innerHTML = opts;
+            },
+
+            loadData() {
+                try {
+                    const p = localStorage.getItem(STORAGE_KEY_PROFILE);
+                    const h = localStorage.getItem(STORAGE_KEY_HISTORY);
+                    const cb = localStorage.getItem(STORAGE_KEY_CUSTOM_BANK);
+                    this.profile = p ? JSON.parse(p) : null;
+                    this.history = h ? JSON.parse(h) : [];
+                    this.customQuestions = cb ? JSON.parse(cb) : [];
+                } catch (e) {
+                    console.error('Failed to load localStorage data:', e);
+                }
+            },
+
+            saveData() {
+                try {
+                    if (this.profile) localStorage.setItem(STORAGE_KEY_PROFILE, JSON.stringify(this.profile));
+                    localStorage.setItem(STORAGE_KEY_HISTORY, JSON.stringify(this.history));
+                    localStorage.setItem(STORAGE_KEY_CUSTOM_BANK, JSON.stringify(this.customQuestions));
+                } catch (e) {
+                    console.error('Failed to save localStorage data:', e);
+                }
+            },
+
+            /* ==================== NAVIGATION ==================== */
+            navigate(viewId) {
+                if (viewId !== 'quiz' && this.quiz.timerId) {
+                    // Clear timer if leaving quiz prematurely
+                    clearInterval(this.quiz.timerId);
+                    this.quiz.timerId = null;
+                }
+
+                const sections = ['profile', 'dashboard', 'setup', 'quiz', 'review'];
+                sections.forEach(s => {
+                    const el = document.getElementById(`view-${s}`);
+                    if (el) el.classList.add('hidden');
+                });
+
+                const target = document.getElementById(`view-${viewId}`);
+                if (target) target.classList.remove('hidden');
+
+                // Update Desktop & Mobile nav active states
+                document.querySelectorAll('.nav-btn').forEach(btn => {
+                    const active = btn.dataset.nav === viewId;
+                    btn.className = active
+                        ? 'nav-btn px-4 py-1.5 rounded-lg text-sm font-semibold transition-all flex items-center gap-2 bg-emerald-500 text-slate-950 shadow-sm'
+                        : 'nav-btn px-4 py-1.5 rounded-lg text-sm font-medium transition-all flex items-center gap-2 text-slate-300 hover:text-white hover:bg-slate-700/60';
+                });
+                document.querySelectorAll('.nav-btn-mob').forEach(btn => {
+                    const active = btn.dataset.nav === viewId;
+                    btn.className = active
+                        ? 'nav-btn-mob flex flex-col items-center gap-0.5 px-4 py-1.5 rounded-xl text-emerald-600 bg-emerald-50 font-bold text-[11px]'
+                        : 'nav-btn-mob flex flex-col items-center gap-0.5 px-4 py-1.5 rounded-xl text-slate-500 font-medium text-[11px]';
+                });
+
+                if (viewId === 'profile') this.populateProfileForm();
+                if (viewId === 'dashboard') this.renderDashboard();
+                if (viewId === 'setup') this.updateMatchingCount();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            },
+
+            /* ==================== PROFILE ==================== */
+            populateProfileForm() {
+                if (this.profile) {
+                    document.getElementById('profile-heading').textContent = 'Manage Student Profile';
+                    document.getElementById('prof-name').value = this.profile.name || '';
+                    document.getElementById('prof-year').value = this.profile.year || '2027';
+                    document.getElementById('prof-target').value = this.profile.dailyTarget || 20;
+                    document.getElementById('prof-optional').value = this.profile.optional || 'PSIR';
+                    document.getElementById('prof-focus').value = this.profile.focus || 'Polity';
+                } else {
+                    document.getElementById('profile-heading').textContent = 'Welcome to Durgesh UPSC';
+                }
+            },
+
+            saveProfile(e) {
+                e.preventDefault();
+                this.profile = {
+                    name: document.getElementById('prof-name').value.trim(),
+                    year: document.getElementById('prof-year').value,
+                    dailyTarget: parseInt(document.getElementById('prof-target').value, 10) || 20,
+                    optional: document.getElementById('prof-optional').value,
+                    focus: document.getElementById('prof-focus').value
+                };
+                this.saveData();
+                this.updateHeaderUser();
+                this.showToast('Profile saved successfully!');
+                this.navigate('dashboard');
+            },
+
+            updateHeaderUser() {
+                if (!this.profile) return;
+                document.getElementById('header-name').textContent = this.profile.name.split(' ')[0];
+                document.getElementById('header-avatar').textContent = this.profile.name.charAt(0).toUpperCase();
+            },
+
+            confirmResetData() {
+                this.openCustomModal(
+                    'Reset All Progress?',
+                    'This will permanently clear your profile, test history, and metrics from this device.',
+                    () => {
+                        localStorage.removeItem(STORAGE_KEY_PROFILE);
+                        localStorage.removeItem(STORAGE_KEY_HISTORY);
+                        this.profile = null;
+                        this.history = [];
+                        this.closeCustomModal();
+                        this.showToast('All data has been reset.');
+                        document.getElementById('profile-form').reset();
+                        this.navigate('profile');
+                    },
+                    'Reset Data',
+                    true
+                );
+            },
+
+            /* ==================== DASHBOARD & ANALYTICS ==================== */
+            renderDashboard() {
+                const p = this.profile || { name: 'Aspirant', year: '2027', optional: 'PSIR', focus: 'Polity', dailyTarget: 20 };
+                document.getElementById('dash-name').textContent = p.name;
+                document.getElementById('dash-target-year').textContent = `CSE ${p.year}`;
+                document.getElementById('dash-optional').textContent = p.optional;
+                document.getElementById('dash-focus').textContent = p.focus;
+
+                // Aggregate KPIs
+                const totalTests = this.history.length;
+                let totalCorrect = 0, totalAttempted = 0, cumulativeScore = 0, todayAttempted = 0;
+                const todayStr = new Date().toISOString().slice(0, 10);
+                const activeDays = new Set();
+                const subjectStats = {};
+                const eraStats = {
+                    '2020-2026': { correct: 0, attempted: 0 },
+                    '2011-2019': { correct: 0, attempted: 0 },
+                    '2000-2010': { correct: 0, attempted: 0 },
+                    '1990-1999': { correct: 0, attempted: 0 }
+                };
+
+                this.history.forEach(t => {
+                    totalCorrect += t.correct;
+                    totalAttempted += t.attempted;
+                    cumulativeScore += t.netScore;
+                    const dStr = t.date.slice(0, 10);
+                    activeDays.add(dStr);
+                    if (dStr === todayStr) todayAttempted += t.attempted;
+
+                    (t.details || []).forEach(d => {
+                        if (!subjectStats[d.subject]) subjectStats[d.subject] = { correct: 0, attempted: 0 };
+                        const era = this.getEraForYear(d.year || 2024);
+                        const correctIdx = d.correctIndex !== undefined ? d.correctIndex : d.answer;
+                        if (d.selected !== null && d.selected !== undefined) {
+                            subjectStats[d.subject].attempted++;
+                            eraStats[era].attempted++;
+                            if (d.selected === correctIdx) {
+                                subjectStats[d.subject].correct++;
+                                eraStats[era].correct++;
+                            }
+                        }
+                    });
+                });
+
+                const overallAcc = totalAttempted > 0 ? Math.round((totalCorrect / totalAttempted) * 100) : 0;
+
+                // Daily target progress
+                const dailyPct = Math.min(100, Math.round((todayAttempted / p.dailyTarget) * 100));
+                document.getElementById('dash-daily-done').textContent = todayAttempted;
+                document.getElementById('dash-daily-goal').textContent = p.dailyTarget;
+                document.getElementById('dash-daily-pct').textContent = `${dailyPct}%`;
+                document.getElementById('dash-daily-bar').style.width = `${dailyPct}%`;
+
+                // Streak calculation
+                let streak = 0;
+                let checkDate = new Date();
+                for (let i = 0; i < 365; i++) {
+                    const key = checkDate.toISOString().slice(0, 10);
+                    if (activeDays.has(key)) {
+                        streak++;
+                        checkDate.setDate(checkDate.getDate() - 1);
+                    } else if (i === 0) {
+                        checkDate.setDate(checkDate.getDate() - 1);
+                    } else {
+                        break;
+                    }
+                }
+
+                document.getElementById('kpi-tests').textContent = totalTests;
+                document.getElementById('kpi-accuracy').textContent = `${overallAcc}%`;
+                document.getElementById('kpi-score').textContent = cumulativeScore.toFixed(2);
+                document.getElementById('kpi-attempted').textContent = totalAttempted;
+                document.getElementById('kpi-streak').textContent = streak;
+
+                // Insights
+                const strong = [], weak = [];
+                Object.entries(subjectStats).forEach(([subj, st]) => {
+                    if (st.attempted === 0) return;
+                    const acc = Math.round((st.correct / st.attempted) * 100);
+                    if (acc >= 65) strong.push(`${subj} (${acc}%)`);
+                    else weak.push(`${subj} (${acc}%)`);
+                });
+
+                document.getElementById('insight-strong').innerHTML = strong.length
+                    ? strong.map(s => `<span class="px-2 py-0.5 rounded-md bg-emerald-200/70 font-semibold">${s}</span>`).join('')
+                    : '<span class="text-slate-500 italic">Attempt quizzes to unlock strong areas.</span>';
+                document.getElementById('insight-weak').innerHTML = weak.length
+                    ? weak.map(s => `<span class="px-2 py-0.5 rounded-md bg-amber-200/70 font-semibold">${s}</span>`).join('')
+                    : '<span class="text-slate-500 italic">No weak areas flagged yet.</span>';
+                // Render Chart.js & Era Breakdown
+                this.renderChart(subjectStats);
+                this.renderEraBreakdown(eraStats);
+
+                // History Table
+                document.getElementById('history-count').textContent = `${totalTests} test${totalTests === 1 ? '' : 's'}`;
+                const tbody = document.getElementById('history-tbody');
+                if (totalTests === 0) {
+                    tbody.innerHTML = '<tr><td colspan="5" class="px-5 py-8 text-center text-slate-400 text-sm">No tests taken yet. Click "Start New Quiz" to begin!</td></tr>';
+                } else {
+                    tbody.innerHTML = this.history.slice().reverse().map((t, revIdx) => {
+                        const origIdx = this.history.length - 1 - revIdx;
+                        const dt = new Date(t.date).toLocaleString('en-IN', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+                        const accColor = t.accuracy >= 65 ? 'text-emerald-600 bg-emerald-50 border-emerald-200' : 'text-amber-700 bg-amber-50 border-amber-200';
+                        return `
+                            <tr class="hover:bg-slate-50 transition">
+                                <td class="px-5 py-3 text-xs text-slate-500 whitespace-nowrap">${dt}</td>
+                                <td class="px-5 py-3 font-semibold text-slate-800">${t.subjectLabel}</td>
+                                <td class="px-5 py-3 font-bold text-slate-900">${t.netScore.toFixed(2)} <span class="text-xs font-normal text-slate-400">/ ${t.maxScore}</span></td>
+                                <td class="px-5 py-3"><span class="px-2 py-0.5 rounded-full text-xs font-bold border ${accColor}">${t.accuracy}%</span></td>
+                                <td class="px-5 py-3 text-right">
+                                    <button onclick="app.openHistoryReview(${origIdx})" class="px-3 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold transition">Review</button>
+                                </td>
+                            </tr>
+                        `;
+                    }).join('');
+                }
+            },
+
+            renderEraBreakdown(eraStats) {
+                const container = document.getElementById('era-breakdown');
+                if (!container) return;
+                const eras = ['2020-2026', '2011-2019', '2000-2010', '1990-1999'];
+                container.innerHTML = eras.map(era => {
+                    const st = eraStats[era] || { correct: 0, attempted: 0 };
+                    const acc = st.attempted > 0 ? Math.round((st.correct / st.attempted) * 100) : 0;
+                    const color = st.attempted === 0 ? 'bg-slate-200' : acc >= 65 ? 'bg-emerald-500' : acc >= 40 ? 'bg-amber-500' : 'bg-rose-500';
+                    return `
+                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                            <div class="flex items-center justify-between text-[11px] font-bold text-slate-600 mb-1">
+                                <span>${era}</span>
+                                <span class="text-slate-900">${st.attempted > 0 ? acc + '%' : '--'}</span>
+                            </div>
+                            <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden mb-1.5">
+                                <div class="${color} h-full rounded-full transition-all" style="width:${st.attempted > 0 ? acc : 0}%"></div>
+                            </div>
+                            <p class="text-[10px] text-slate-500">${st.correct}/${st.attempted} correct</p>
+                        </div>
+                    `;
+                }).join('');
+            },
+
+            renderChart(subjectStats) {
+                const ctx = document.getElementById('subjectChart').getContext('2d');
+                if (this.chartInstance) this.chartInstance.destroy();
+
+                const allSubjects = ['Polity', 'History', 'Geography', 'Economy', 'Environment & Ecology', 'Science & Tech', 'Current Affairs', 'Art & Culture'];
+                const labels = allSubjects;
+                const data = allSubjects.map(s => {
+                    const st = subjectStats[s];
+                    return st && st.attempted > 0 ? Math.round((st.correct / st.attempted) * 100) : 0;
+                });
+
+                this.chartInstance = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels,
+                        datasets: [{
+                            label: 'Accuracy (%)',
+                            data,
+                            backgroundColor: data.map(v => v >= 65 ? '#10b981' : v > 0 ? '#f59e0b' : '#cbd5e1'),
+                            borderRadius: 8,
+                            barThickness: 22
+                        }]
+                    },
+                    options: {
+                        indexAxis: 'y',
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        scales: {
+                            x: { max: 100, beginAtZero: true, grid: { color: '#f1f5f9' }, ticks: { callback: v => v + '%', font: { size: 11 } } },
+                            y: { grid: { display: false }, ticks: { font: { size: 11, weight: '600' }, color: '#334155' } }
+                        }
+                    }
+                });
+            },
+
+            /* ==================== QUIZ ENGINE ==================== */
+            getFilteredQuestions() {
+                const era = document.getElementById('cfg-era')?.value || 'All';
+                const specificYear = document.getElementById('cfg-year')?.value || 'All';
+                const subj = document.getElementById('cfg-subject')?.value || 'All';
+                const diff = document.getElementById('cfg-difficulty')?.value || 'All';
+
+                return this.getAllQuestions().filter(q => {
+                    const qYear = Number(q.year);
+                    const matchYear = specificYear !== 'All'
+                        ? qYear === Number(specificYear)
+                        : (era === 'All' || this.getEraForYear(qYear) === era);
+                    const matchSubj = subj === 'All' || q.subject === subj;
+                    const matchDiff = diff === 'All' || q.difficulty === diff;
+                    return matchYear && matchSubj && matchDiff;
+                });
+            },
+
+            updateMatchingCount() {
+                const badge = document.getElementById('cfg-match-count');
+                if (!badge) return;
+                const count = this.getFilteredQuestions().length;
+                badge.textContent = count;
+                badge.className = count > 0
+                    ? 'font-extrabold text-indigo-900 bg-white px-2.5 py-0.5 rounded-lg border border-indigo-200'
+                    : 'font-extrabold text-rose-700 bg-rose-50 px-2.5 py-0.5 rounded-lg border border-rose-200';
+            },
+
+            startQuiz() {
+                const era = document.getElementById('cfg-era').value;
+                const specificYear = document.getElementById('cfg-year').value;
+                const subj = document.getElementById('cfg-subject').value;
+                const count = parseInt(document.getElementById('cfg-count').value, 10);
+                const negative = document.getElementById('cfg-negative').checked;
+
+                let pool = this.getFilteredQuestions();
+                if (pool.length === 0) {
+                    this.showToast('No questions match those filters. Try selecting "All Years".');
+                    return;
+                }
+
+                // Shuffle pool
+                pool = [...pool].sort(() => Math.random() - 0.5).slice(0, count);
+                const yearLabel = specificYear !== 'All' ? specificYear : (era === 'All' ? '1990–2026' : era);
+
+                this.quiz = {
+                    questions: pool,
+                    responses: {},
+                    marked: new Set(),
+                    currentIndex: 0,
+                    timerId: null,
+                    secondsLeft: pool.length * 72, // 72 sec per Q (authentic UPSC Prelims pace)
+                    negativeMarking: negative,
+                    subjectLabel: `${subj === 'All' ? 'Mixed GS' : subj} (${yearLabel})`
+                };
+
+                this.navigate('quiz');
+                this.renderQuestion();
+                this.startTimer();
+            },
+
+            startTimer() {
+                const updateDisplay = () => {
+                    const m = Math.floor(this.quiz.secondsLeft / 60);
+                    const s = this.quiz.secondsLeft % 60;
+                    document.getElementById('quiz-timer').textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+                };
+                updateDisplay();
+                this.quiz.timerId = setInterval(() => {
+                    this.quiz.secondsLeft--;
+                    updateDisplay();
+                    if (this.quiz.secondsLeft <= 0) {
+                        clearInterval(this.quiz.timerId);
+                        this.submitQuiz();
+                    }
+                }, 1000);
+            },
+
+            renderQuestion() {
+                const q = this.quiz.questions[this.quiz.currentIndex];
+                const total = this.quiz.questions.length;
+
+                document.getElementById('quiz-q-counter').textContent = `Q ${this.quiz.currentIndex + 1} / ${total}`;
+                document.getElementById('quiz-year-badge').textContent = `PYQ ${q.year || '----'}`;
+                document.getElementById('quiz-subject-badge').textContent = q.subject;
+                document.getElementById('quiz-diff-badge').textContent = q.difficulty;
+                document.getElementById('quiz-question-text').textContent = q.question;
+
+                const selectedOpt = this.quiz.responses[this.quiz.currentIndex];
+                const letters = ['A', 'B', 'C', 'D'];
+                document.getElementById('quiz-options-container').innerHTML = q.options.map((opt, idx) => {
+                    const isSel = selectedOpt === idx;
+                    return `
+                        <button onclick="app.selectOption(${idx})" class="w-full text-left p-4 rounded-xl border-2 transition-all flex items-start gap-3 ${isSel ? 'border-slate-900 bg-slate-900 text-white shadow-sm' : 'border-slate-200 hover:border-slate-400 bg-white text-slate-800'}">
+                            <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold shrink-0 ${isSel ? 'bg-emerald-400 text-slate-950' : 'bg-slate-100 text-slate-600'}">${letters[idx]}</span>
+                            <span class="text-sm sm:text-[15px] leading-snug">${opt}</span>
+                        </button>
+                    `;
+                }).join('');
+
+                // Mark button state
+                const isMarked = this.quiz.marked.has(this.quiz.currentIndex);
+                const markBtn = document.getElementById('btn-mark-review');
+                markBtn.innerHTML = isMarked
+                    ? '<i class="ph-fill ph-bookmark-simple"></i> <span>Unmark Review</span>'
+                    : '<i class="ph-bold ph-bookmark-simple"></i> <span>Mark for Review</span>';
+
+                // Prev / Next states
+                document.getElementById('btn-prev').disabled = this.quiz.currentIndex === 0;
+                document.getElementById('btn-next').textContent = this.quiz.currentIndex === total - 1 ? 'Finish' : 'Next';
+
+                this.renderPalette();
+            },
+
+            renderPalette() {
+                const total = this.quiz.questions.length;
+                const answeredCount = Object.keys(this.quiz.responses).length;
+                document.getElementById('palette-answered-count').textContent = `${answeredCount}/${total}`;
+
+                document.getElementById('quiz-palette').innerHTML = this.quiz.questions.map((_, i) => {
+                    const isCurr = i === this.quiz.currentIndex;
+                    const isAns = this.quiz.responses[i] !== undefined;
+                    const isMark = this.quiz.marked.has(i);
+                    let cls = 'bg-slate-100 text-slate-600 hover:bg-slate-200';
+                    if (isMark) cls = 'bg-amber-400 text-slate-950';
+                    else if (isAns) cls = 'bg-emerald-500 text-white';
+                    if (isCurr) cls += ' ring-2 ring-offset-1 ring-slate-900';
+                    return `<button onclick="app.jumpToQuestion(${i})" class="h-9 rounded-lg font-bold text-xs transition ${cls}">${i + 1}</button>`;
+                }).join('');
+            },
+
+            selectOption(optIdx) {
+                this.quiz.responses[this.quiz.currentIndex] = optIdx;
+                this.renderQuestion();
+            },
+
+            clearResponse() {
+                delete this.quiz.responses[this.quiz.currentIndex];
+                this.renderQuestion();
+            },
+
+            toggleMarkReview() {
+                if (this.quiz.marked.has(this.quiz.currentIndex)) {
+                    this.quiz.marked.delete(this.quiz.currentIndex);
+                } else {
+                    this.quiz.marked.add(this.quiz.currentIndex);
+                }
+                this.renderQuestion();
+            },
+
+            jumpToQuestion(idx) {
+                this.quiz.currentIndex = idx;
+                this.renderQuestion();
+            },
+
+            prevQuestion() {
+                if (this.quiz.currentIndex > 0) {
+                    this.quiz.currentIndex--;
+                    this.renderQuestion();
+                }
+            },
+
+            nextQuestion() {
+                if (this.quiz.currentIndex < this.quiz.questions.length - 1) {
+                    this.quiz.currentIndex++;
+                    this.renderQuestion();
+                } else {
+                    this.confirmSubmitQuiz();
+                }
+            },
+
+            confirmSubmitQuiz() {
+                const unanswered = this.quiz.questions.length - Object.keys(this.quiz.responses).length;
+                this.openCustomModal(
+                    'Submit Test Now?',
+                    unanswered > 0
+                        ? `You have ${unanswered} unattempted question${unanswered === 1 ? '' : 's'}. Are you ready to submit and view your detailed score report?`
+                        : 'You have attempted all questions. Submit now to see your detailed UPSC Prelims analysis?',
+                    () => {
+                        this.closeCustomModal();
+                        this.submitQuiz();
+                    },
+                    'Submit Test'
+                );
+            },
+
+            submitQuiz() {
+                if (this.quiz.timerId) {
+                    clearInterval(this.quiz.timerId);
+                    this.quiz.timerId = null;
+                }
+
+                let correct = 0, incorrect = 0, skipped = 0;
+                const details = this.quiz.questions.map((q, idx) => {
+                    const selected = this.quiz.responses[idx] !== undefined ? this.quiz.responses[idx] : null;
+                    const cIdx = q.correctIndex !== undefined ? q.correctIndex : q.answer;
+                    if (selected === null) skipped++;
+                    else if (selected === cIdx) correct++;
+                    else incorrect++;
+
+                    return {
+                        year: q.year || 2024,
+                        subject: q.subject,
+                        question: q.question,
+                        options: q.options,
+                        correctIndex: cIdx,
+                        selected,
+                        explanation: q.explanation
+                    };
+                });
+
+                const attempted = correct + incorrect;
+                const penalty = this.quiz.negativeMarking ? 0.66 : 0;
+                const netScore = Number(((correct * 2) - (incorrect * penalty)).toFixed(2));
+                const maxScore = this.quiz.questions.length * 2;
+                const accuracy = attempted > 0 ? Math.round((correct / attempted) * 100) : 0;
+
+                const record = {
+                    date: new Date().toISOString(),
+                    subjectLabel: this.quiz.subjectLabel,
+                    maxScore,
+                    netScore,
+                    accuracy,
+                    attempted,
+                    correct,
+                    incorrect,
+                    skipped,
+                    details
+                };
+
+                this.history.push(record);
+                this.saveData();
+                this.renderReview(record);
+                this.navigate('review');
+            },
+
+            openHistoryReview(index) {
+                const record = this.history[index];
+                if (record) {
+                    this.renderReview(record);
+                    this.navigate('review');
+                }
+            },
+
+            renderReview(record) {
+                document.getElementById('rev-title').textContent = `${record.subjectLabel} — Prelims Analysis`;
+                document.getElementById('rev-meta').textContent = `Completed on ${new Date(record.date).toLocaleString('en-IN')}`;
+                document.getElementById('rev-score').textContent = `${record.netScore.toFixed(2)} / ${record.maxScore}`;
+                document.getElementById('rev-accuracy').textContent = `${record.accuracy}%`;
+                document.getElementById('rev-attempted').textContent = record.attempted;
+                document.getElementById('rev-correct').textContent = record.correct;
+                document.getElementById('rev-incorrect').textContent = record.incorrect;
+                document.getElementById('rev-skipped').textContent = record.skipped;
+
+                const letters = ['A', 'B', 'C', 'D'];
+                document.getElementById('rev-questions-list').innerHTML = record.details.map((d, i) => {
+                    const isSkipped = d.selected === null;
+                    const cIdx = d.correctIndex !== undefined ? d.correctIndex : d.answer;
+                    const isCorrect = d.selected === cIdx;
+                    const statusBadge = isSkipped
+                        ? '<span class="px-2 py-0.5 rounded-full bg-slate-200 text-slate-700 text-xs font-bold">Skipped (0)</span>'
+                        : isCorrect
+                            ? '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-xs font-bold">Correct (+2)</span>'
+                            : '<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 text-xs font-bold">Incorrect (-0.66)</span>';
+
+                    return `
+                        <div class="rounded-2xl border ${isCorrect ? 'border-emerald-200 bg-emerald-50/20' : isSkipped ? 'border-slate-200 bg-white' : 'border-rose-200 bg-rose-50/20'} p-4 sm:p-5">
+                            <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                                <span class="text-xs font-bold text-slate-500">Question ${i + 1} &bull; ${d.year ? `PYQ ${d.year} &bull; ` : ''}${d.subject}</span>
+                                ${statusBadge}
+                            </div>
+                            <p class="text-sm font-medium text-slate-900 whitespace-pre-line mb-3">${d.question}</p>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs mb-3">
+                                ${d.options.map((opt, idx) => {
+                                    let cls = 'bg-white border-slate-200 text-slate-600';
+                                    if (idx === cIdx) cls = 'bg-emerald-100 border-emerald-400 text-emerald-900 font-bold';
+                                    else if (idx === d.selected && idx !== cIdx) cls = 'bg-rose-100 border-rose-400 text-rose-900 font-bold';
+                                    return `<div class="p-2.5 rounded-lg border ${cls}">${letters[idx]}. ${opt}</div>`;
+                                }).join('')}
+                            </div>
+                            <div class="p-3 rounded-xl bg-slate-900/5 border border-slate-200/80 text-xs text-slate-700 leading-relaxed">
+                                <strong class="text-slate-900">Explanation:</strong> ${d.explanation}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            },
+
+            /* ==================== QUESTION BANK MANAGER / BULK IMPORTER ==================== */
+            openBankModal() {
+                this.updateBankStats();
+                this.updateExternalStatusUI();
+                document.getElementById('bank-import-feedback').classList.add('hidden');
+                document.getElementById('bank-modal').classList.remove('hidden');
+            },
+
+            closeBankModal() {
+                document.getElementById('bank-modal').classList.add('hidden');
+                this.updateMatchingCount();
+            },
+
+            updateBankStats() {
+                const builtinEl = document.getElementById('bank-stat-builtin');
+                const extEl = document.getElementById('bank-stat-external');
+                const customEl = document.getElementById('bank-stat-custom');
+                const totalEl = document.getElementById('bank-stat-total');
+                if (builtinEl) builtinEl.textContent = QUESTION_BANK.length;
+                if (extEl) extEl.textContent = this.externalQuestions.length;
+                if (customEl) customEl.textContent = this.customQuestions.length;
+                if (totalEl) totalEl.textContent = this.getAllQuestions().length;
+            },
+
+            showBankFeedback(msg, isError = false) {
+                const el = document.getElementById('bank-import-feedback');
+                el.textContent = msg;
+                el.className = isError
+                    ? 'text-xs font-semibold p-2.5 rounded-lg bg-rose-50 text-rose-700 border border-rose-200'
+                    : 'text-xs font-semibold p-2.5 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200';
+                el.classList.remove('hidden');
+            },
+
+            normalizeQuestionObj(raw, idx) {
+                const year = parseInt(raw.year, 10);
+                const options = Array.isArray(raw.options)
+                    ? raw.options
+                    : [raw.optionA, raw.optionB, raw.optionC, raw.optionD];
+                const correctIndex = parseInt(raw.correctIndex !== undefined ? raw.correctIndex : raw.answer, 10);
+                if (!raw.question || !raw.subject || isNaN(year) || year < 1990 || year > 2026) return null;
+                if (!options || options.length !== 4 || options.some(o => !o || !String(o).trim())) return null;
+                if (isNaN(correctIndex) || correctIndex < 0 || correctIndex > 3) return null;
+                return {
+                    id: raw.id || `imp-${Date.now()}-${idx}`,
+                    year,
+                    subject: String(raw.subject).trim(),
+                    difficulty: ['Easy', 'Moderate', 'Hard'].includes(raw.difficulty) ? raw.difficulty : 'Moderate',
+                    question: String(raw.question).trim(),
+                    options: options.map(o => String(o).trim()),
+                    correctIndex,
+                    explanation: raw.explanation ? String(raw.explanation).trim() : 'No explanation provided.'
+                };
+            },
+
+            parseCSV(text) {
+                const lines = text.split(/\r?\n/).filter(l => l.trim());
+                if (lines.length < 2) return [];
+                const parseRow = (row) => {
+                    const res = [];
+                    let cur = '', inQuotes = false;
+                    for (let i = 0; i < row.length; i++) {
+                        const ch = row[i];
+                        if (ch === '"' && row[i + 1] === '"') { cur += '"'; i++; }
+                        else if (ch === '"') inQuotes = !inQuotes;
+                        else if (ch === ',' && !inQuotes) { res.push(cur); cur = ''; }
+                        else cur += ch;
+                    }
+                    res.push(cur);
+                    return res;
+                };
+                const headers = parseRow(lines[0]).map(h => h.trim());
+                return lines.slice(1).map(line => {
+                    const cols = parseRow(line);
+                    const obj = {};
+                    headers.forEach((h, i) => obj[h] = cols[i] !== undefined ? cols[i].trim() : '');
+                    return obj;
+                });
+            },
+
+            processImportText(text) {
+                const trimmed = text.trim();
+                if (!trimmed) {
+                    this.showBankFeedback('Please paste JSON or CSV content first.', true);
+                    return;
+                }
+                let rawArr = [];
+                try {
+                    if (trimmed.startsWith('[') || trimmed.startsWith('{')) {
+                        const parsed = JSON.parse(trimmed);
+                        rawArr = Array.isArray(parsed) ? parsed : [parsed];
+                    } else {
+                        rawArr = this.parseCSV(trimmed);
+                    }
+                } catch (e) {
+                    this.showBankFeedback('Invalid format. Ensure valid JSON array or CSV with header row.', true);
+                    return;
+                }
+
+                const valid = rawArr.map((r, i) => this.normalizeQuestionObj(r, i)).filter(Boolean);
+                const skipped = rawArr.length - valid.length;
+                if (valid.length === 0) {
+                    this.showBankFeedback('No valid questions found. Check required fields: year (1990–2026), subject, question, 4 options, correctIndex (0–3).', true);
+                    return;
+                }
+                this.customQuestions.push(...valid);
+                this.saveData();
+                this.updateBankStats();
+                this.updateMatchingCount();
+                document.getElementById('bank-paste-area').value = '';
+                this.showBankFeedback(`Imported ${valid.length} question(s) successfully!${skipped > 0 ? ` (${skipped} invalid row(s) skipped.)` : ''}`);
+                this.showToast(`Added ${valid.length} questions to local bank!`);
+            },
+
+            importPastedBank() {
+                this.processImportText(document.getElementById('bank-paste-area').value);
+            },
+
+            handleBankFileUpload(event) {
+                const file = event.target.files?.[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    this.processImportText(e.target.result || '');
+                    event.target.value = '';
+                };
+                reader.readAsText(file);
+            },
+
+            downloadSampleCSV() {
+                const sample = [
+                    'year,subject,difficulty,question,optionA,optionB,optionC,optionD,correctIndex,explanation',
+                    '2025,Polity,Moderate,"Which Schedule of the Indian Constitution deals with anti-defection?",Eighth Schedule,Ninth Schedule,Tenth Schedule,Eleventh Schedule,2,"The Tenth Schedule was added by the 52nd Amendment Act, 1985."',
+                    '1997,History,Easy,"Who presided over the Lahore Session of the INC in 1929?",Mahatma Gandhi,Jawaharlal Nehru,Subhas Chandra Bose,Sardar Patel,1,"The 1929 Lahore session adopted the Purna Swaraj resolution under Nehru."'
+                ].join('\n');
+                const blob = new Blob([sample], { type: 'text/csv;charset=utf-8;' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'upsc-pyq-template.csv';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                this.showToast('Sample CSV template downloaded!');
+            },
+
+            exportBankJSON() {
+                const blob = new Blob([JSON.stringify(this.getAllQuestions(), null, 2)], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'durgesh-upsc-question-bank-1990-2026.json';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                this.showToast('Full question bank exported as JSON!');
+            },
+
+            confirmClearImported() {
+                if (this.customQuestions.length === 0) {
+                    this.showBankFeedback('No locally imported questions to clear.', true);
+                    return;
+                }
+                this.openCustomModal(
+                    'Clear Imported Questions?',
+                    `This will remove all ${this.customQuestions.length} locally imported questions. Built-in 1990–2026 PYQs will remain untouched.`,
+                    () => {
+                        this.customQuestions = [];
+                        this.saveData();
+                        this.updateBankStats();
+                        this.updateMatchingCount();
+                        this.closeCustomModal();
+                        this.showToast('Cleared locally imported questions.');
+                    },
+                    'Clear Imported',
+                    true
+                );
+            },
+
+            /* ==================== QR CODE MODAL ==================== */
+            openQRModal() {
+                const modal = document.getElementById('qr-modal');
+                const container = document.getElementById('qrcode');
+                const urlInput = document.getElementById('qr-url-input');
+                const portalUrl = window.location.href;
+
+                urlInput.value = portalUrl;
+                container.innerHTML = '';
+
+                try {
+                    this.qrInstance = new QRCode(container, {
+                        text: portalUrl,
+                        width: 200,
+                        height: 200,
+                        colorDark: '#0f172a',
+                        colorLight: '#ffffff',
+                        correctLevel: QRCode.CorrectLevel.H
+                    });
+                } catch (e) {
+                    container.innerHTML = '<p class="text-xs text-rose-500">Unable to generate QR code offline.</p>';
+                }
+                modal.classList.remove('hidden');
+            },
+
+            closeQRModal() {
+                document.getElementById('qr-modal').classList.add('hidden');
+            },
+
+            copyPortalLink() {
+                const input = document.getElementById('qr-url-input');
+                input.select();
+                input.setSelectionRange(0, 99999);
+                try {
+                    document.execCommand('copy');
+                    this.showToast('Portal link copied to clipboard!');
+                } catch (e) {
+                    this.showToast('Press Ctrl+C to copy the link.');
+                }
+            },
+
+            downloadQR() {
+                const container = document.getElementById('qrcode');
+                const canvas = container.querySelector('canvas');
+                const img = container.querySelector('img');
+                const dataUrl = canvas ? canvas.toDataURL('image/png') : (img ? img.src : null);
+                if (!dataUrl) {
+                    this.showToast('QR image not ready yet.');
+                    return;
+                }
+                const a = document.createElement('a');
+                a.href = dataUrl;
+                a.download = 'Durgesh-UPSC-Portal-QR.png';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                this.showToast('QR Code downloaded!');
+            },
+
+            /* ==================== MODALS & TOAST ==================== */
+            openCustomModal(title, message, onConfirm, confirmText = 'Confirm', isDanger = false) {
+                document.getElementById('modal-title').textContent = title;
+                document.getElementById('modal-message').textContent = message;
+                const btn = document.getElementById('modal-confirm-btn');
+                btn.textContent = confirmText;
+                btn.className = isDanger
+                    ? 'px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold'
+                    : 'px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold';
+                btn.onclick = onConfirm;
+                document.getElementById('custom-modal').classList.remove('hidden');
+            },
+
+            closeCustomModal() {
+                document.getElementById('custom-modal').classList.add('hidden');
+            },
+
+            showToast(msg) {
+                const toast = document.getElementById('toast');
+                document.getElementById('toast-msg').textContent = msg;
+                toast.classList.remove('hidden');
+                clearTimeout(this._toastTimer);
+                this._toastTimer = setTimeout(() => toast.classList.add('hidden'), 2800);
+            }
+        };
+
+        window.addEventListener('DOMContentLoaded', () => app.init());
+    </script>
+</body>
+</html>
