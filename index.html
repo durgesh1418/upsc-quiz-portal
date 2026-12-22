@@ -1,0 +1,1395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Sankalp UPSC | Student MCQ Quiz Portal</title>
+    <!-- Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- QRCode.js for client-side scannable QR code generation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <!-- Chart.js for clean analytics visualizations -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Phosphor Icons for crisp UI icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        navy: { 800: '#1e293b', 900: '#0f172a', 950: '#020617' }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #f1f5f9;
+            color: #0f172a;
+            -webkit-tap-highlight-color: transparent;
+        }
+        /* Smooth view transitions */
+        .fade-in {
+            animation: fadeIn 0.25s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* Custom scrollbar for question palette */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        /* QR Canvas centering */
+        #qrcode img, #qrcode canvas {
+            margin: 0 auto;
+            border-radius: 0.75rem;
+            border: 8px solid white;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+        }
+        /* Safe bottom padding for mobile nav */
+        .pb-safe { padding-bottom: 5.5rem; }
+        @media (min-width: 768px) { .pb-safe { padding-bottom: 2rem; } }
+    </style>
+</head>
+<body class="font-sans antialiased min-h-screen flex flex-col">
+
+    <!-- ==================== TOP HEADER (DESKTOP & MOBILE) ==================== -->
+    <header class="bg-slate-900 text-white sticky top-0 z-40 shadow-md border-b border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
+            <!-- Brand -->
+            <div class="flex items-center gap-2.5 cursor-pointer" onclick="app.navigate('dashboard')">
+                <div class="w-9 h-9 rounded-xl bg-emerald-500 text-slate-950 flex items-center justify-center font-extrabold text-lg shadow-sm">
+                    <i class="ph-bold ph-graduation-cap text-xl"></i>
+                </div>
+                <div class="leading-tight">
+                    <h1 class="font-bold text-base sm:text-lg tracking-tight">Sankalp <span class="text-emerald-400">UPSC</span></h1>
+                    <p class="text-[10px] sm:text-xs text-slate-400 font-medium">Prelims MCQ Portal</p>
+                </div>
+            </div>
+
+            <!-- Desktop Navigation -->
+            <nav class="hidden md:flex items-center gap-1 bg-slate-800/80 p-1 rounded-xl border border-slate-700/60">
+                <button onclick="app.navigate('dashboard')" data-nav="dashboard" class="nav-btn px-4 py-1.5 rounded-lg text-sm font-medium transition-all flex items-center gap-2">
+                    <i class="ph ph-chart-line-up text-lg"></i> My Metrics
+                </button>
+                <button onclick="app.navigate('setup')" data-nav="setup" class="nav-btn px-4 py-1.5 rounded-lg text-sm font-medium transition-all flex items-center gap-2">
+                    <i class="ph ph-exam text-lg"></i> Take Quiz
+                </button>
+                <button onclick="app.navigate('profile')" data-nav="profile" class="nav-btn px-4 py-1.5 rounded-lg text-sm font-medium transition-all flex items-center gap-2">
+                    <i class="ph ph-user-circle text-lg"></i> Profile
+                </button>
+            </nav>
+
+            <!-- Right Actions: QR Share Button & Profile Pill -->
+            <div class="flex items-center gap-2">
+                <button onclick="app.openQRModal()" class="bg-slate-800 hover:bg-slate-700 active:scale-95 text-white border border-slate-700 px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold flex items-center gap-1.5 transition-all shadow-sm">
+                    <i class="ph-bold ph-qr-code text-emerald-400 text-base sm:text-lg"></i>
+                    <span class="hidden sm:inline">Share / QR Code</span>
+                    <span class="sm:hidden">QR</span>
+                </button>
+                <div id="header-user-pill" onclick="app.navigate('profile')" class="hidden sm:flex items-center gap-2 bg-slate-800/60 hover:bg-slate-800 px-2.5 py-1.5 rounded-xl cursor-pointer border border-slate-700/50 transition">
+                    <div class="w-6 h-6 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-xs font-bold" id="header-avatar">U</div>
+                    <span class="text-xs font-medium text-slate-200 max-w-[100px] truncate" id="header-name">Aspirant</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== MAIN CONTENT CONTAINER ==================== -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-5 pb-safe">
+
+        <!-- 1. ONBOARDING / PROFILE VIEW -->
+        <section id="view-profile" class="hidden fade-in max-w-2xl mx-auto">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="bg-slate-900 px-6 py-6 text-white flex items-start justify-between gap-4">
+                    <div>
+                        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-semibold mb-2">
+                            <i class="ph-fill ph-sparkle"></i> Aspirant Profile
+                        </span>
+                        <h2 id="profile-heading" class="text-2xl font-bold">Welcome to Sankalp UPSC</h2>
+                        <p class="text-slate-300 text-sm mt-1">Configure your profile to personalize targets and track your Prelims readiness automatically.</p>
+                    </div>
+                    <div class="w-12 h-12 rounded-2xl bg-slate-800 border border-slate-700 flex items-center justify-center shrink-0">
+                        <i class="ph-duotone ph-identification-badge text-3xl text-emerald-400"></i>
+                    </div>
+                </div>
+
+                <form id="profile-form" onsubmit="app.saveProfile(event)" class="p-6 space-y-5">
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-1.5">Full Name <span class="text-rose-500">*</span></label>
+                        <input type="text" id="prof-name" required placeholder="e.g., Ananya Sharma" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-slate-900 focus:border-slate-900 outline-none transition text-sm">
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1.5">Target Exam Year</label>
+                            <select id="prof-year" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-slate-900 outline-none bg-white text-sm">
+                                <option value="2027">UPSC CSE 2027</option>
+                                <option value="2028">UPSC CSE 2028</option>
+                                <option value="2029">UPSC CSE 2029</option>
+                                <option value="2030">UPSC CSE 2030</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1.5">Daily MCQ Target</label>
+                            <input type="number" id="prof-target" min="5" max="200" value="20" required class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-slate-900 outline-none text-sm">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1.5">Optional Subject</label>
+                            <select id="prof-optional" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-slate-900 outline-none bg-white text-sm">
+                                <option value="PSIR">Political Science & IR (PSIR)</option>
+                                <option value="Anthropology">Anthropology</option>
+                                <option value="Sociology">Sociology</option>
+                                <option value="Geography">Geography</option>
+                                <option value="History">History</option>
+                                <option value="Public Administration">Public Administration</option>
+                                <option value="Economics">Economics</option>
+                                <option value="Mathematics">Mathematics</option>
+                                <option value="Undecided">Undecided / Other</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1.5">Preferred Focus Area</label>
+                            <select id="prof-focus" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-slate-900 outline-none bg-white text-sm">
+                                <option value="Polity">Polity & Governance</option>
+                                <option value="Economy">Indian Economy</option>
+                                <option value="Environment">Environment & Ecology</option>
+                                <option value="History">History & Art/Culture</option>
+                                <option value="Geography">Geography</option>
+                                <option value="Science & Tech">Science & Technology</option>
+                                <option value="Current Affairs">Current Affairs</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="pt-2 flex flex-col sm:flex-row gap-3 justify-between items-center border-t border-slate-100">
+                        <button type="submit" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm flex items-center justify-center gap-2 shadow-sm transition active:scale-95">
+                            <i class="ph-bold ph-check-circle text-emerald-400 text-lg"></i> Save Profile & Continue
+                        </button>
+                        <button type="button" onclick="app.confirmResetData()" class="w-full sm:w-auto px-4 py-2.5 rounded-xl text-rose-600 hover:bg-rose-50 font-semibold text-xs flex items-center justify-center gap-1.5 transition">
+                            <i class="ph ph-trash text-base"></i> Reset All Progress Data
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- 2. DASHBOARD / MY METRICS VIEW -->
+        <section id="view-dashboard" class="hidden fade-in space-y-6">
+            <!-- Greeting Banner & Daily Target -->
+            <div class="bg-slate-900 rounded-2xl p-5 sm:p-6 text-white shadow-sm relative overflow-hidden">
+                <div class="absolute right-0 top-0 -mr-10 -mt-10 w-44 h-44 rounded-full bg-emerald-500/10 blur-2xl pointer-events-none"></div>
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-5 relative z-10">
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2 mb-1.5">
+                            <span id="dash-target-year" class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">CSE 2027</span>
+                            <span id="dash-optional" class="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700">PSIR</span>
+                        </div>
+                        <h2 class="text-2xl sm:text-3xl font-bold tracking-tight">Hello, <span id="dash-name">Aspirant</span> 👋</h2>
+                        <p class="text-slate-300 text-sm mt-1">Focus Area: <strong id="dash-focus" class="text-white">Polity</strong> &bull; Keep practicing consistently to master Prelims elimination.</p>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <button onclick="app.navigate('setup')" class="w-full md:w-auto px-5 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm flex items-center justify-center gap-2 shadow-sm transition active:scale-95">
+                            <i class="ph-bold ph-play text-lg"></i> Start New Quiz
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Daily Target Progress Bar -->
+                <div class="mt-6 pt-5 border-t border-slate-800/80">
+                    <div class="flex items-center justify-between text-xs sm:text-sm mb-2">
+                        <span class="font-medium text-slate-300 flex items-center gap-1.5">
+                            <i class="ph-fill ph-target text-emerald-400"></i> Daily MCQ Target Progress
+                        </span>
+                        <span class="font-bold text-white"><span id="dash-daily-done">0</span> / <span id="dash-daily-goal">20</span> Questions (<span id="dash-daily-pct">0%</span>)</span>
+                    </div>
+                    <div class="w-full bg-slate-800 rounded-full h-2.5 overflow-hidden">
+                        <div id="dash-daily-bar" class="bg-gradient-to-r from-emerald-500 to-teal-400 h-full rounded-full transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- KPI Cards Grid -->
+            <div class="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
+                <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Tests Taken</span>
+                        <div class="w-8 h-8 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center"><i class="ph-bold ph-files"></i></div>
+                    </div>
+                    <div id="kpi-tests" class="text-2xl font-extrabold text-slate-900">0</div>
+                </div>
+                <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Accuracy</span>
+                        <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center"><i class="ph-bold ph-check-circle"></i></div>
+                    </div>
+                    <div id="kpi-accuracy" class="text-2xl font-extrabold text-emerald-600">0%</div>
+                </div>
+                <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Net Score</span>
+                        <div class="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center"><i class="ph-bold ph-trophy"></i></div>
+                    </div>
+                    <div id="kpi-score" class="text-2xl font-extrabold text-slate-900">0.00</div>
+                </div>
+                <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Attempted</span>
+                        <div class="w-8 h-8 rounded-lg bg-sky-50 text-sky-600 flex items-center justify-center"><i class="ph-bold ph-list-checks"></i></div>
+                    </div>
+                    <div id="kpi-attempted" class="text-2xl font-extrabold text-slate-900">0</div>
+                </div>
+                <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm col-span-2 lg:col-span-1">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Streak</span>
+                        <div class="w-8 h-8 rounded-lg bg-amber-50 text-amber-500 flex items-center justify-center"><i class="ph-fill ph-fire"></i></div>
+                    </div>
+                    <div class="text-2xl font-extrabold text-slate-900"><span id="kpi-streak">0</span> <span class="text-sm font-medium text-slate-500">days</span></div>
+                </div>
+            </div>
+
+            <!-- Subject-wise Analytics & Strengths -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+                <!-- Chart Card -->
+                <div class="lg:col-span-2 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+                    <div class="flex items-center justify-between mb-4">
+                        <div>
+                            <h3 class="font-bold text-slate-900">Subject-wise Accuracy</h3>
+                            <p class="text-xs text-slate-500">Performance across attempted UPSC GS subjects</p>
+                        </div>
+                    </div>
+                    <div class="relative h-64 w-full">
+                        <canvas id="subjectChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Strong Areas vs Needs Focus -->
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between gap-4">
+                    <div>
+                        <h3 class="font-bold text-slate-900 mb-3 flex items-center gap-1.5">
+                            <i class="ph-fill ph-compass text-slate-700"></i> Preparation Insights
+                        </h3>
+                        <div class="space-y-4">
+                            <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-100">
+                                <p class="text-xs font-bold uppercase tracking-wider text-emerald-700 mb-1.5 flex items-center gap-1">
+                                    <i class="ph-bold ph-trend-up"></i> Strong Areas (&ge;65%)
+                                </p>
+                                <div id="insight-strong" class="flex flex-wrap gap-1.5 text-xs text-emerald-900">
+                                    <span class="text-slate-500 italic">Attempt quizzes to unlock insights.</span>
+                                </div>
+                            </div>
+                            <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-100">
+                                <p class="text-xs font-bold uppercase tracking-wider text-amber-700 mb-1.5 flex items-center gap-1">
+                                    <i class="ph-bold ph-warning"></i> Needs Focus (&lt;65%)
+                                </p>
+                                <div id="insight-weak" class="flex flex-wrap gap-1.5 text-xs text-amber-900">
+                                    <span class="text-slate-500 italic">No weak areas identified yet.</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/70 text-xs text-slate-600">
+                        <strong class="text-slate-800">UPSC Marking Tip:</strong> With +2 / -0.66 negative marking, even a 33% accuracy on educated guesses breaks even. Focus on eliminating at least 2 options!
+                    </div>
+                </div>
+            </div>
+
+            <!-- Test History Table -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+                    <h3 class="font-bold text-slate-900">Recent Test History</h3>
+                    <span class="text-xs font-medium text-slate-500" id="history-count">0 tests</span>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-sm">
+                        <thead class="bg-slate-50 text-slate-500 text-xs uppercase tracking-wider border-b border-slate-200">
+                            <tr>
+                                <th class="px-5 py-3 font-semibold">Date & Time</th>
+                                <th class="px-5 py-3 font-semibold">Subject / Quiz</th>
+                                <th class="px-5 py-3 font-semibold">Score</th>
+                                <th class="px-5 py-3 font-semibold">Accuracy</th>
+                                <th class="px-5 py-3 font-semibold text-right">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="history-tbody" class="divide-y divide-slate-100 text-slate-700">
+                            <tr>
+                                <td colspan="5" class="px-5 py-8 text-center text-slate-400 text-sm">No tests taken yet. Click "Start New Quiz" to begin!</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. QUIZ SETUP / CONFIGURATION VIEW -->
+        <section id="view-setup" class="hidden fade-in max-w-2xl mx-auto">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="bg-slate-900 px-6 py-5 text-white">
+                    <h2 class="text-xl font-bold flex items-center gap-2">
+                        <i class="ph-bold ph-sliders text-emerald-400"></i> Configure Prelims Mock Quiz
+                    </h2>
+                    <p class="text-slate-300 text-xs sm:text-sm mt-1">Customize your practice session with authentic UPSC statement-based &amp; pair-matching questions.</p>
+                </div>
+
+                <div class="p-6 space-y-5">
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-2">Select Subject</label>
+                        <select id="cfg-subject" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-slate-900 outline-none bg-white text-sm font-medium">
+                            <option value="All">All Subjects (Mixed Prelims Simulator)</option>
+                            <option value="Polity">Polity &amp; Governance</option>
+                            <option value="Economy">Indian Economy</option>
+                            <option value="Environment">Environment &amp; Ecology</option>
+                            <option value="History">History &amp; Art/Culture</option>
+                            <option value="Geography">Geography</option>
+                            <option value="Science & Tech">Science &amp; Technology</option>
+                            <option value="Current Affairs">Current Affairs</option>
+                        </select>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-2">Difficulty Level</label>
+                            <select id="cfg-difficulty" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-slate-900 outline-none bg-white text-sm font-medium">
+                                <option value="All">All Difficulties</option>
+                                <option value="Easy">Foundation (Easy)</option>
+                                <option value="Moderate">Standard (Moderate)</option>
+                                <option value="UPSC Standard">UPSC Standard (Challenging)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-2">Number of Questions</label>
+                            <select id="cfg-count" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:ring-2 focus:ring-slate-900 outline-none bg-white text-sm font-medium">
+                                <option value="5">5 Questions (Quick Drill - 6 min)</option>
+                                <option value="10" selected>10 Questions (Mini Mock - 12 min)</option>
+                                <option value="99">All Available Questions</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Marking Scheme Toggle -->
+                    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-4">
+                        <div>
+                            <p class="text-sm font-bold text-slate-800">Official UPSC Prelims Marking Scheme</p>
+                            <p class="text-xs text-slate-500 mt-0.5"><span class="text-emerald-600 font-semibold">+2.0</span> Correct &bull; <span class="text-rose-600 font-semibold">-0.66</span> Incorrect &bull; <span class="font-semibold">0</span> Unattempted</p>
+                        </div>
+                        <label class="relative inline-flex items-center cursor-pointer shrink-0">
+                            <input type="checkbox" id="cfg-negative" checked class="sr-only peer">
+                            <div class="w-11 h-6 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-500"></div>
+                        </label>
+                    </div>
+
+                    <button onclick="app.startQuiz()" class="w-full py-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm sm:text-base flex items-center justify-center gap-2 shadow-md transition active:scale-[0.98]">
+                        <i class="ph-bold ph-play-circle text-emerald-400 text-xl"></i> Start Timed Quiz
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. ACTIVE QUIZ ENGINE VIEW -->
+        <section id="view-quiz" class="hidden fade-in">
+            <!-- Quiz Sticky Sub-header -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-3.5 sm:p-4 mb-4 flex flex-wrap items-center justify-between gap-3 sticky top-20 z-30">
+                <div class="flex items-center gap-3">
+                    <span class="px-2.5 py-1 rounded-lg bg-slate-900 text-white text-xs font-bold" id="quiz-q-counter">Q 1 / 10</span>
+                    <span id="quiz-subject-badge" class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-semibold border border-indigo-100">Polity</span>
+                    <span id="quiz-diff-badge" class="hidden sm:inline-block px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 text-xs font-medium">UPSC Standard</span>
+                </div>
+                <div class="flex items-center gap-2.5">
+                    <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 font-mono font-bold text-sm">
+                        <i class="ph-bold ph-timer"></i> <span id="quiz-timer">12:00</span>
+                    </div>
+                    <button onclick="app.confirmSubmitQuiz()" class="px-4 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs sm:text-sm shadow-sm transition active:scale-95">
+                        Submit Test
+                    </button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-4 gap-5">
+                <!-- Question Area -->
+                <div class="lg:col-span-3 space-y-4">
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-7">
+                        <div id="quiz-question-text" class="text-slate-900 text-sm sm:text-base leading-relaxed font-medium whitespace-pre-line mb-6">
+                            Loading question...
+                        </div>
+
+                        <div id="quiz-options-container" class="space-y-3">
+                            <!-- Options injected here -->
+                        </div>
+                    </div>
+
+                    <!-- Action Bar -->
+                    <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm">
+                        <div class="flex items-center gap-2">
+                            <button onclick="app.toggleMarkReview()" id="btn-mark-review" class="px-3.5 py-2 rounded-xl border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-semibold flex items-center gap-1.5 transition">
+                                <i class="ph-bold ph-bookmark-simple"></i> <span>Mark for Review</span>
+                            </button>
+                            <button onclick="app.clearResponse()" class="px-3.5 py-2 rounded-xl border border-slate-200 hover:bg-slate-100 text-slate-600 text-xs font-semibold flex items-center gap-1.5 transition">
+                                <i class="ph ph-eraser"></i> Clear
+                            </button>
+                        </div>
+                        <div class="flex items-center gap-2 ml-auto">
+                            <button onclick="app.prevQuestion()" id="btn-prev" class="px-4 py-2 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold flex items-center gap-1 disabled:opacity-40 transition">
+                                <i class="ph-bold ph-caret-left"></i> Prev
+                            </button>
+                            <button onclick="app.nextQuestion()" id="btn-next" class="px-5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold flex items-center gap-1 transition">
+                                Next <i class="ph-bold ph-caret-right"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Question Palette -->
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 h-fit">
+                    <h4 class="font-bold text-slate-800 text-sm mb-3 flex items-center justify-between">
+                        <span>Question Palette</span>
+                        <span class="text-xs font-normal text-slate-500" id="palette-answered-count">0/10</span>
+                    </h4>
+                    <div id="quiz-palette" class="grid grid-cols-5 sm:grid-cols-8 lg:grid-cols-5 gap-2 mb-4">
+                        <!-- Palette numbers injected here -->
+                    </div>
+                    <div class="pt-3 border-t border-slate-100 grid grid-cols-2 gap-2 text-[11px] text-slate-600">
+                        <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-emerald-500 inline-block"></span> Answered</div>
+                        <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-amber-400 inline-block"></span> Marked</div>
+                        <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-slate-200 inline-block"></span> Unvisited/Skip</div>
+                        <div class="flex items-center gap-1.5"><span class="w-3 h-3 rounded border-2 border-slate-900 bg-white inline-block"></span> Current</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. POST-TEST RESULTS & ANSWER KEY REVIEW VIEW -->
+        <section id="view-review" class="hidden fade-in space-y-6">
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="bg-slate-900 px-6 py-6 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <span class="inline-block px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-bold mb-1.5">Test Report</span>
+                        <h2 id="rev-title" class="text-2xl font-bold">Prelims Mock Analysis</h2>
+                        <p id="rev-meta" class="text-slate-400 text-xs mt-1">Completed just now</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button onclick="app.navigate('dashboard')" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs sm:text-sm font-semibold border border-slate-700 transition">Dashboard</button>
+                        <button onclick="app.navigate('setup')" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs sm:text-sm font-bold transition">New Quiz</button>
+                    </div>
+                </div>
+
+                <!-- Score Breakdown -->
+                <div class="p-5 sm:p-6 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 bg-slate-50 border-b border-slate-200">
+                    <div class="bg-white p-3.5 rounded-xl border border-slate-200 text-center">
+                        <p class="text-[11px] font-bold uppercase text-slate-500">Net Score</p>
+                        <p id="rev-score" class="text-xl font-extrabold text-slate-900 mt-0.5">0.00 / 20</p>
+                    </div>
+                    <div class="bg-white p-3.5 rounded-xl border border-slate-200 text-center">
+                        <p class="text-[11px] font-bold uppercase text-slate-500">Accuracy</p>
+                        <p id="rev-accuracy" class="text-xl font-extrabold text-emerald-600 mt-0.5">0%</p>
+                    </div>
+                    <div class="bg-white p-3.5 rounded-xl border border-slate-200 text-center">
+                        <p class="text-[11px] font-bold uppercase text-slate-500">Attempted</p>
+                        <p id="rev-attempted" class="text-xl font-extrabold text-slate-800 mt-0.5">0</p>
+                    </div>
+                    <div class="bg-white p-3.5 rounded-xl border border-emerald-200 bg-emerald-50/40 text-center">
+                        <p class="text-[11px] font-bold uppercase text-emerald-700">Correct</p>
+                        <p id="rev-correct" class="text-xl font-extrabold text-emerald-600 mt-0.5">0</p>
+                    </div>
+                    <div class="bg-white p-3.5 rounded-xl border border-rose-200 bg-rose-50/40 text-center">
+                        <p class="text-[11px] font-bold uppercase text-rose-700">Incorrect</p>
+                        <p id="rev-incorrect" class="text-xl font-extrabold text-rose-600 mt-0.5">0</p>
+                    </div>
+                    <div class="bg-white p-3.5 rounded-xl border border-slate-200 text-center">
+                        <p class="text-[11px] font-bold uppercase text-slate-500">Skipped</p>
+                        <p id="rev-skipped" class="text-xl font-extrabold text-slate-600 mt-0.5">0</p>
+                    </div>
+                </div>
+
+                <!-- Detailed Explanations List -->
+                <div class="p-5 sm:p-6">
+                    <h3 class="font-bold text-slate-900 mb-4 flex items-center gap-2">
+                        <i class="ph-bold ph-book-open-text text-emerald-600"></i> Detailed Answer Key &amp; UPSC Explanations
+                    </h3>
+                    <div id="rev-questions-list" class="space-y-4">
+                        <!-- Question cards injected here -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ==================== MOBILE BOTTOM NAVIGATION ==================== -->
+    <nav class="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 z-40 px-2 py-1.5 flex items-center justify-around shadow-[0_-4px_12px_rgba(0,0,0,0.05)]">
+        <button onclick="app.navigate('dashboard')" data-nav="dashboard" class="nav-btn-mob flex flex-col items-center gap-0.5 px-4 py-1.5 rounded-xl text-slate-500 font-medium text-[11px]">
+            <i class="ph ph-chart-line-up text-xl"></i> Metrics
+        </button>
+        <button onclick="app.navigate('setup')" data-nav="setup" class="nav-btn-mob flex flex-col items-center gap-0.5 px-4 py-1.5 rounded-xl text-slate-500 font-medium text-[11px]">
+            <i class="ph ph-exam text-xl"></i> Quiz
+        </button>
+        <button onclick="app.navigate('profile')" data-nav="profile" class="nav-btn-mob flex flex-col items-center gap-0.5 px-4 py-1.5 rounded-xl text-slate-500 font-medium text-[11px]">
+            <i class="ph ph-user-circle text-xl"></i> Profile
+        </button>
+    </nav>
+
+    <!-- ==================== QR CODE ACCESS MODAL ==================== -->
+    <div id="qr-modal" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full shadow-2xl overflow-hidden fade-in">
+            <div class="bg-slate-900 px-5 py-4 text-white flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <i class="ph-bold ph-qr-code text-emerald-400 text-xl"></i>
+                    <h3 class="font-bold text-base">Scan to Open Portal</h3>
+                </div>
+                <button onclick="app.closeQRModal()" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 flex items-center justify-center transition">
+                    <i class="ph-bold ph-x text-sm"></i>
+                </button>
+            </div>
+            <div class="p-6 text-center space-y-4">
+                <p class="text-xs text-slate-500">Students can scan this QR code with their phone camera to immediately access the MCQ portal.</p>
+                <div id="qrcode" class="flex justify-center py-2"></div>
+                <div class="bg-slate-100 rounded-xl p-2 flex items-center gap-2 border border-slate-200">
+                    <input id="qr-url-input" type="text" readonly class="bg-transparent text-xs text-slate-600 flex-1 outline-none px-1 truncate">
+                    <button onclick="app.copyPortalLink()" class="px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold shrink-0 transition">
+                        Copy
+                    </button>
+                </div>
+                <button onclick="app.downloadQR()" class="w-full py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-bold text-sm flex items-center justify-center gap-2 transition">
+                    <i class="ph-bold ph-download-simple"></i> Download QR Code Image
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== CUSTOM CONFIRM / MESSAGE MODAL ==================== -->
+    <div id="custom-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl fade-in space-y-4">
+            <div class="flex items-start gap-3">
+                <div id="modal-icon" class="w-10 h-10 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center shrink-0">
+                    <i class="ph-bold ph-warning text-xl"></i>
+                </div>
+                <div>
+                    <h4 id="modal-title" class="font-bold text-slate-900 text-base">Confirm Action</h4>
+                    <p id="modal-message" class="text-xs sm:text-sm text-slate-600 mt-1">Are you sure?</p>
+                </div>
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+                <button id="modal-cancel-btn" onclick="app.closeCustomModal()" class="px-4 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-semibold">Cancel</button>
+                <button id="modal-confirm-btn" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="hidden fixed top-20 right-4 z-50 bg-slate-900 text-white px-4 py-2.5 rounded-xl shadow-lg text-xs font-semibold flex items-center gap-2 border border-slate-700 fade-in">
+        <i class="ph-fill ph-check-circle text-emerald-400 text-base"></i>
+        <span id="toast-msg">Done!</span>
+    </div>
+
+    <!-- ==================== APPLICATION LOGIC ==================== -->
+    <script>
+        /**
+         * High-yield UPSC CSE Prelims-style Question Bank
+         * Includes statement-based, "how many of the above", and pair-matching MCQs.
+         */
+        const QUESTION_BANK = [
+            {
+                id: 1,
+                subject: "Polity",
+                difficulty: "UPSC Standard",
+                question: "Consider the following statements regarding the 'Basic Structure Doctrine' of the Indian Constitution:\n1. The Constitution of India explicitly defines the term 'Basic Structure' under Article 368.\n2. It was formally propounded by the Supreme Court in the Kesavananda Bharati case (1973).\n3. Judicial review and Secularism have been recognized as part of the Basic Structure.\n\nHow many of the statements given above are correct?",
+                options: ["Only one", "Only two", "All three", "None"],
+                answer: 1,
+                explanation: "Statement 1 is incorrect: The Constitution nowhere defines 'Basic Structure'; it is a judicial innovation. Statements 2 and 3 are correct: Kesavananda Bharati (1973) established it, and Minerva Mills / S.R. Bommai affirmed judicial review and secularism as basic features."
+            },
+            {
+                id: 2,
+                subject: "Polity",
+                difficulty: "Moderate",
+                question: "With reference to the Parliament of India, which of the following parliamentary committees consists exclusively of members from the Lok Sabha?",
+                options: ["Public Accounts Committee", "Estimates Committee", "Committee on Public Undertakings", "Committee on Empowerment of Women"],
+                answer: 1,
+                explanation: "The Estimates Committee consists of 30 members, all drawn exclusively from the Lok Sabha. PAC and Committee on Public Undertakings have 22 members (15 LS + 7 RS)."
+            },
+            {
+                id: 3,
+                subject: "Polity",
+                difficulty: "Easy",
+                question: "Which Article of the Constitution of India empowers the President to promulgate Ordinances during the recess of Parliament?",
+                options: ["Article 110", "Article 123", "Article 143", "Article 213"],
+                answer: 1,
+                explanation: "Article 123 deals with the legislative power of the President to promulgate Ordinances. Article 213 grants a similar power to the Governor of a State."
+            },
+            {
+                id: 4,
+                subject: "Economy",
+                difficulty: "UPSC Standard",
+                question: "Consider the following statements with reference to the Reserve Bank of India's Monetary Policy Tools:\n1. Raising the Cash Reserve Ratio (CRR) directly increases the lendable resources of commercial banks.\n2. Statutory Liquidity Ratio (SLR) can be maintained by banks in the form of gold and approved government securities.\n3. The Repo Rate is always higher than the Standing Deposit Facility (SDF) rate.\n\nHow many of the statements given above are correct?",
+                options: ["Only one", "Only two", "All three", "None"],
+                answer: 1,
+                explanation: "Statement 1 is incorrect: Raising CRR locks more cash with RBI, reducing lendable resources. Statements 2 and 3 are correct: SLR includes cash, gold, and approved securities; SDF acts as the floor of the LAF corridor below the Repo Rate."
+            },
+            {
+                id: 5,
+                subject: "Economy",
+                difficulty: "Moderate",
+                question: "In the context of the Indian economy, 'Crowding Out Effect' refers to a situation where:",
+                options: [
+                    "Excessive foreign portfolio investment leads to rapid currency appreciation.",
+                    "Increased government borrowing drives up interest rates, reducing private sector investment.",
+                    "High inflation erodes the purchasing power of fixed-income households.",
+                    "Commercial banks refuse to lend due to high Non-Performing Assets (NPAs)."
+                ],
+                answer: 1,
+                explanation: "When the government borrows heavily to finance fiscal deficits, it absorbs available savings and pushes up real interest rates, which 'crowds out' private investment."
+            },
+            {
+                id: 6,
+                subject: "Environment",
+                difficulty: "UPSC Standard",
+                question: "Consider the following pairs of Protected Areas and their respective States:\n1. Keibul Lamjao National Park : Manipur\n2. Hemis National Park : Himachal Pradesh\n3. Silent Valley National Park : Kerala\n4. Namdapha National Park : Arunachal Pradesh\n\nHow many of the pairs given above are correctly matched?",
+                options: ["Only one pair", "Only two pairs", "Only three pairs", "All four pairs"],
+                answer: 2,
+                explanation: "Pairs 1, 3, and 4 are correctly matched. Pair 2 is incorrect because Hemis National Park is located in Ladakh (famous for snow leopards), not Himachal Pradesh."
+            },
+            {
+                id: 7,
+                subject: "Environment",
+                difficulty: "Moderate",
+                question: "Which of the following is the primary objective of the 'Montreux Record' maintained under the Ramsar Convention?",
+                options: [
+                    "To list wetlands that have achieved zero plastic pollution.",
+                    "To highlight wetlands where ecological character has changed or is likely to change due to technological/human interference.",
+                    "To provide direct UN peacekeeping protection to coastal mangroves.",
+                    "To certify wetlands exclusively for ecotourism."
+                ],
+                answer: 1,
+                explanation: "The Montreux Record is a register of wetland sites on the List of Wetlands of International Importance where changes in ecological character have occurred, are occurring, or are likely to occur. In India, Keoladeo NP and Loktak Lake are on it."
+            },
+            {
+                id: 8,
+                subject: "History",
+                difficulty: "UPSC Standard",
+                question: "Consider the following statements regarding the Indus Valley Civilization (Harappan Civilization):\n1. Harappan seals were predominantly made of iron and depicted the horse extensively.\n2. The citadel was usually built on a higher mud-brick platform to the west of the lower town.\n3. Both Harappa and Mohenjo-daro showed remarkable uniformity in brick dimensions.\n\nHow many of the statements given above are correct?",
+                options: ["Only one", "Only two", "All three", "None"],
+                answer: 1,
+                explanation: "Statement 1 is incorrect: Harappans did not know iron, and seals were mostly made of steatite (soapstone); the horse was not regularly depicted. Statements 2 and 3 are correct."
+            },
+            {
+                id: 9,
+                subject: "History",
+                difficulty: "Moderate",
+                question: "The 'Ilbert Bill Controversy' (1883) during the viceroyalty of Lord Ripon was related to:",
+                options: [
+                    "Imposing restrictions on the vernacular press in India.",
+                    "Removing the disqualification prohibiting Indian judges from trying European British subjects.",
+                    "Reducing the maximum age for the Indian Civil Service examination.",
+                    "Partitioning the Bengal Presidency on administrative grounds."
+                ],
+                answer: 1,
+                explanation: "The Ilbert Bill sought to allow senior Indian magistrates to preside over cases involving European British subjects, which sparked fierce opposition from the European community in India."
+            },
+            {
+                id: 10,
+                subject: "Geography",
+                difficulty: "Moderate",
+                question: "Which one of the following ocean currents is a cold current?",
+                options: ["Kuroshio Current", "Gulf Stream", "Humboldt (Peru) Current", "Agulhas Current"],
+                answer: 2,
+                explanation: "The Humboldt (Peru) Current flows northwards along the west coast of South America and is a cold ocean current. Kuroshio, Gulf Stream, and Agulhas are warm currents."
+            },
+            {
+                id: 11,
+                subject: "Geography",
+                difficulty: "UPSC Standard",
+                question: "Consider the following statements about the Indian Monsoon:\n1. The El Niño phenomenon is generally associated with a weaker Southwest Monsoon over India.\n2. A positive Indian Ocean Dipole (IOD) tends to favor above-normal rainfall over the Indian subcontinent.\n\nWhich of the statements given above is/are correct?",
+                options: ["1 only", "2 only", "Both 1 and 2", "Neither 1 nor 2"],
+                answer: 2,
+                explanation: "Both statements are correct. El Niño warms the eastern Pacific and disrupts Walker circulation, weakening the monsoon, whereas a positive IOD brings warmer waters to the western Indian Ocean, boosting moisture towards India."
+            },
+            {
+                id: 12,
+                subject: "Science & Tech",
+                difficulty: "Easy",
+                question: "In the context of biotechnology, what is the primary application of CRISPR-Cas9 technology?",
+                options: [
+                    "Satellite propulsion in Low Earth Orbit",
+                    "Precise genome editing / DNA modification",
+                    "Quantum cryptography for banking networks",
+                    "Desalination of seawater using graphene membranes"
+                ],
+                answer: 1,
+                explanation: "CRISPR-Cas9 is a molecular tool that acts like 'genetic scissors' allowing scientists to precisely cut and edit specific sequences of DNA."
+            },
+            {
+                id: 13,
+                subject: "Science & Tech",
+                difficulty: "UPSC Standard",
+                question: "With reference to space technology, 'Lagrange Point 1 (L1)' in the Sun-Earth system is preferred for solar observation missions (like Aditya-L1) because:",
+                options: [
+                    "It is completely shielded from all solar radiation and cosmic rays.",
+                    "A satellite placed there experiences an uninterrupted view of the Sun without any eclipses.",
+                    "It lies inside the Earth's upper stratosphere allowing easy fuel refills.",
+                    "Gravitational forces completely vanish there, preventing orbital drift."
+                ],
+                answer: 1,
+                explanation: "At the Sun-Earth L1 point (~1.5 million km from Earth), the gravitational pulls balance out with the centripetal force, providing a continuous, unobstructed view of the Sun free from occultations or eclipses."
+            },
+            {
+                id: 14,
+                subject: "Current Affairs",
+                difficulty: "Moderate",
+                question: "Which international organization publishes the annual 'Global Gender Gap Report'?",
+                options: ["United Nations Development Programme (UNDP)", "World Economic Forum (WEF)", "World Bank", "International Monetary Fund (IMF)"],
+                answer: 1,
+                explanation: "The World Economic Forum (WEF) publishes the Global Gender Gap Report annually, benchmarking countries across four dimensions: economic participation, education, health, and political empowerment."
+            },
+            {
+                id: 15,
+                subject: "Current Affairs",
+                difficulty: "UPSC Standard",
+                question: "Consider the following statements regarding Digital Public Infrastructure (DPI) in India:\n1. Unified Payments Interface (UPI) is developed and operated by the National Payments Corporation of India (NPCI).\n2. DigiLocker is an initiative under the Digital India programme providing access to authentic digital documents.\n\nWhich of the statements given above is/are correct?",
+                options: ["1 only", "2 only", "Both 1 and 2", "Neither 1 nor 2"],
+                answer: 2,
+                explanation: "Both statements are correct. NPCI operates UPI, and DigiLocker is a key pillar of India's DPI under the Ministry of Electronics & IT (MeitY)."
+            }
+        ];
+
+        const STORAGE_KEY_PROFILE = 'sankalp_upsc_profile_v1';
+        const STORAGE_KEY_HISTORY = 'sankalp_upsc_history_v1';
+
+        const app = {
+            profile: null,
+            history: [],
+            chartInstance: null,
+            qrInstance: null,
+
+            // Active quiz state
+            quiz: {
+                questions: [],
+                responses: {},      // index -> optionIndex
+                marked: new Set(),  // set of question indices
+                currentIndex: 0,
+                timerId: null,
+                secondsLeft: 0,
+                negativeMarking: true,
+                subjectLabel: 'All'
+            },
+
+            init() {
+                this.loadData();
+                if (!this.profile) {
+                    this.navigate('profile');
+                } else {
+                    this.updateHeaderUser();
+                    this.navigate('dashboard');
+                }
+            },
+
+            loadData() {
+                try {
+                    const p = localStorage.getItem(STORAGE_KEY_PROFILE);
+                    const h = localStorage.getItem(STORAGE_KEY_HISTORY);
+                    this.profile = p ? JSON.parse(p) : null;
+                    this.history = h ? JSON.parse(h) : [];
+                } catch (e) {
+                    console.error('Failed to load localStorage data:', e);
+                }
+            },
+
+            saveData() {
+                try {
+                    if (this.profile) localStorage.setItem(STORAGE_KEY_PROFILE, JSON.stringify(this.profile));
+                    localStorage.setItem(STORAGE_KEY_HISTORY, JSON.stringify(this.history));
+                } catch (e) {
+                    console.error('Failed to save localStorage data:', e);
+                }
+            },
+
+            /* ==================== NAVIGATION ==================== */
+            navigate(viewId) {
+                if (viewId !== 'quiz' && this.quiz.timerId) {
+                    // Clear timer if leaving quiz prematurely
+                    clearInterval(this.quiz.timerId);
+                    this.quiz.timerId = null;
+                }
+
+                const sections = ['profile', 'dashboard', 'setup', 'quiz', 'review'];
+                sections.forEach(s => {
+                    const el = document.getElementById(`view-${s}`);
+                    if (el) el.classList.add('hidden');
+                });
+
+                const target = document.getElementById(`view-${viewId}`);
+                if (target) target.classList.remove('hidden');
+
+                // Update Desktop & Mobile nav active states
+                document.querySelectorAll('.nav-btn').forEach(btn => {
+                    const active = btn.dataset.nav === viewId;
+                    btn.className = active
+                        ? 'nav-btn px-4 py-1.5 rounded-lg text-sm font-semibold transition-all flex items-center gap-2 bg-emerald-500 text-slate-950 shadow-sm'
+                        : 'nav-btn px-4 py-1.5 rounded-lg text-sm font-medium transition-all flex items-center gap-2 text-slate-300 hover:text-white hover:bg-slate-700/60';
+                });
+                document.querySelectorAll('.nav-btn-mob').forEach(btn => {
+                    const active = btn.dataset.nav === viewId;
+                    btn.className = active
+                        ? 'nav-btn-mob flex flex-col items-center gap-0.5 px-4 py-1.5 rounded-xl text-emerald-600 bg-emerald-50 font-bold text-[11px]'
+                        : 'nav-btn-mob flex flex-col items-center gap-0.5 px-4 py-1.5 rounded-xl text-slate-500 font-medium text-[11px]';
+                });
+
+                if (viewId === 'profile') this.populateProfileForm();
+                if (viewId === 'dashboard') this.renderDashboard();
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            },
+
+            /* ==================== PROFILE ==================== */
+            populateProfileForm() {
+                if (this.profile) {
+                    document.getElementById('profile-heading').textContent = 'Manage Student Profile';
+                    document.getElementById('prof-name').value = this.profile.name || '';
+                    document.getElementById('prof-year').value = this.profile.year || '2027';
+                    document.getElementById('prof-target').value = this.profile.dailyTarget || 20;
+                    document.getElementById('prof-optional').value = this.profile.optional || 'PSIR';
+                    document.getElementById('prof-focus').value = this.profile.focus || 'Polity';
+                } else {
+                    document.getElementById('profile-heading').textContent = 'Welcome to Sankalp UPSC';
+                }
+            },
+
+            saveProfile(e) {
+                e.preventDefault();
+                this.profile = {
+                    name: document.getElementById('prof-name').value.trim(),
+                    year: document.getElementById('prof-year').value,
+                    dailyTarget: parseInt(document.getElementById('prof-target').value, 10) || 20,
+                    optional: document.getElementById('prof-optional').value,
+                    focus: document.getElementById('prof-focus').value
+                };
+                this.saveData();
+                this.updateHeaderUser();
+                this.showToast('Profile saved successfully!');
+                this.navigate('dashboard');
+            },
+
+            updateHeaderUser() {
+                if (!this.profile) return;
+                document.getElementById('header-name').textContent = this.profile.name.split(' ')[0];
+                document.getElementById('header-avatar').textContent = this.profile.name.charAt(0).toUpperCase();
+            },
+
+            confirmResetData() {
+                this.openCustomModal(
+                    'Reset All Progress?',
+                    'This will permanently clear your profile, test history, and metrics from this device.',
+                    () => {
+                        localStorage.removeItem(STORAGE_KEY_PROFILE);
+                        localStorage.removeItem(STORAGE_KEY_HISTORY);
+                        this.profile = null;
+                        this.history = [];
+                        this.closeCustomModal();
+                        this.showToast('All data has been reset.');
+                        document.getElementById('profile-form').reset();
+                        this.navigate('profile');
+                    },
+                    'Reset Data',
+                    true
+                );
+            },
+
+            /* ==================== DASHBOARD & ANALYTICS ==================== */
+            renderDashboard() {
+                const p = this.profile || { name: 'Aspirant', year: '2027', optional: 'PSIR', focus: 'Polity', dailyTarget: 20 };
+                document.getElementById('dash-name').textContent = p.name;
+                document.getElementById('dash-target-year').textContent = `CSE ${p.year}`;
+                document.getElementById('dash-optional').textContent = p.optional;
+                document.getElementById('dash-focus').textContent = p.focus;
+
+                // Aggregate KPIs
+                const totalTests = this.history.length;
+                let totalCorrect = 0, totalAttempted = 0, cumulativeScore = 0, todayAttempted = 0;
+                const todayStr = new Date().toISOString().slice(0, 10);
+                const activeDays = new Set();
+                const subjectStats = {};
+
+                this.history.forEach(t => {
+                    totalCorrect += t.correct;
+                    totalAttempted += t.attempted;
+                    cumulativeScore += t.netScore;
+                    const dStr = t.date.slice(0, 10);
+                    activeDays.add(dStr);
+                    if (dStr === todayStr) todayAttempted += t.attempted;
+
+                    (t.details || []).forEach(d => {
+                        if (!subjectStats[d.subject]) subjectStats[d.subject] = { correct: 0, attempted: 0 };
+                        if (d.selected !== null && d.selected !== undefined) {
+                            subjectStats[d.subject].attempted++;
+                            if (d.selected === d.answer) subjectStats[d.subject].correct++;
+                        }
+                    });
+                });
+
+                const overallAcc = totalAttempted > 0 ? Math.round((totalCorrect / totalAttempted) * 100) : 0;
+
+                // Daily target progress
+                const dailyPct = Math.min(100, Math.round((todayAttempted / p.dailyTarget) * 100));
+                document.getElementById('dash-daily-done').textContent = todayAttempted;
+                document.getElementById('dash-daily-goal').textContent = p.dailyTarget;
+                document.getElementById('dash-daily-pct').textContent = `${dailyPct}%`;
+                document.getElementById('dash-daily-bar').style.width = `${dailyPct}%`;
+
+                // Streak calculation
+                let streak = 0;
+                let checkDate = new Date();
+                for (let i = 0; i < 365; i++) {
+                    const key = checkDate.toISOString().slice(0, 10);
+                    if (activeDays.has(key)) {
+                        streak++;
+                        checkDate.setDate(checkDate.getDate() - 1);
+                    } else if (i === 0) {
+                        checkDate.setDate(checkDate.getDate() - 1);
+                    } else {
+                        break;
+                    }
+                }
+
+                document.getElementById('kpi-tests').textContent = totalTests;
+                document.getElementById('kpi-accuracy').textContent = `${overallAcc}%`;
+                document.getElementById('kpi-score').textContent = cumulativeScore.toFixed(2);
+                document.getElementById('kpi-attempted').textContent = totalAttempted;
+                document.getElementById('kpi-streak').textContent = streak;
+
+                // Insights
+                const strong = [], weak = [];
+                Object.entries(subjectStats).forEach(([subj, st]) => {
+                    if (st.attempted === 0) return;
+                    const acc = Math.round((st.correct / st.attempted) * 100);
+                    if (acc >= 65) strong.push(`${subj} (${acc}%)`);
+                    else weak.push(`${subj} (${acc}%)`);
+                });
+
+                document.getElementById('insight-strong').innerHTML = strong.length
+                    ? strong.map(s => `<span class="px-2 py-0.5 rounded-md bg-emerald-200/70 font-semibold">${s}</span>`).join('')
+                    : '<span class="text-slate-500 italic">Attempt quizzes to unlock strong areas.</span>';
+                document.getElementById('insight-weak').innerHTML = weak.length
+                    ? weak.map(s => `<span class="px-2 py-0.5 rounded-md bg-amber-200/70 font-semibold">${s}</span>`).join('')
+                    : '<span class="text-slate-500 italic">No weak areas flagged yet.</span>';
+
+                // Render Chart.js
+                this.renderChart(subjectStats);
+
+                // History Table
+                document.getElementById('history-count').textContent = `${totalTests} test${totalTests === 1 ? '' : 's'}`;
+                const tbody = document.getElementById('history-tbody');
+                if (totalTests === 0) {
+                    tbody.innerHTML = `<tr><td colspan="5" class="px-5 py-8 text-center text-slate-400 text-sm">No tests taken yet. Click "Start New Quiz" to begin!</td></tr>`;
+                } else {
+                    tbody.innerHTML = [...this.history].reverse().map((t, revIdx) => {
+                        const realIdx = this.history.length - 1 - revIdx;
+                        const dt = new Date(t.date).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+                        const accBadge = t.accuracy >= 65
+                            ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                            : t.accuracy >= 40 ? 'bg-amber-50 text-amber-700 border-amber-200' : 'bg-rose-50 text-rose-700 border-rose-200';
+                        return `
+                            <tr class="hover:bg-slate-50/80 transition">
+                                <td class="px-5 py-3 text-xs text-slate-500 whitespace-nowrap">${dt}</td>
+                                <td class="px-5 py-3 font-semibold text-slate-800 whitespace-nowrap">${t.subjectLabel}</td>
+                                <td class="px-5 py-3 font-mono font-bold text-slate-900 whitespace-nowrap">${t.netScore.toFixed(2)} / ${t.maxScore}</td>
+                                <td class="px-5 py-3 whitespace-nowrap"><span class="px-2 py-0.5 rounded-full text-xs font-bold border ${accBadge}">${t.accuracy}%</span></td>
+                                <td class="px-5 py-3 text-right whitespace-nowrap">
+                                    <button onclick="app.openHistoryReview(${realIdx})" class="px-3 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">Review</button>
+                                </td>
+                            </tr>
+                        `;
+                    }).join('');
+                }
+            },
+
+            renderChart(subjectStats) {
+                const ctx = document.getElementById('subjectChart').getContext('2d');
+                if (this.chartInstance) this.chartInstance.destroy();
+
+                const allSubjects = ['Polity', 'Economy', 'Environment', 'History', 'Geography', 'Science & Tech', 'Current Affairs'];
+                const labels = allSubjects;
+                const data = allSubjects.map(s => {
+                    const st = subjectStats[s];
+                    return st && st.attempted > 0 ? Math.round((st.correct / st.attempted) * 100) : 0;
+                });
+
+                this.chartInstance = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels,
+                        datasets: [{
+                            label: 'Accuracy (%)',
+                            data,
+                            backgroundColor: data.map(v => v >= 65 ? '#10b981' : v > 0 ? '#f59e0b' : '#cbd5e1'),
+                            borderRadius: 8,
+                            barThickness: 22
+                        }]
+                    },
+                    options: {
+                        indexAxis: 'y',
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        scales: {
+                            x: { max: 100, beginAtZero: true, grid: { color: '#f1f5f9' }, ticks: { callback: v => v + '%', font: { size: 11 } } },
+                            y: { grid: { display: false }, ticks: { font: { size: 11, weight: '600' }, color: '#334155' } }
+                        }
+                    }
+                });
+            },
+
+            /* ==================== QUIZ ENGINE ==================== */
+            startQuiz() {
+                const subj = document.getElementById('cfg-subject').value;
+                const diff = document.getElementById('cfg-difficulty').value;
+                const count = parseInt(document.getElementById('cfg-count').value, 10);
+                const negative = document.getElementById('cfg-negative').checked;
+
+                let pool = QUESTION_BANK.filter(q =>
+                    (subj === 'All' || q.subject === subj) &&
+                    (diff === 'All' || q.difficulty === diff)
+                );
+
+                // Fallback if filter combination is too narrow
+                if (pool.length === 0) {
+                    this.showToast('No exact match found. Loading all subject questions.');
+                    pool = QUESTION_BANK.filter(q => subj === 'All' || q.subject === subj);
+                }
+
+                // Shuffle pool
+                pool = [...pool].sort(() => Math.random() - 0.5).slice(0, count);
+
+                this.quiz = {
+                    questions: pool,
+                    responses: {},
+                    marked: new Set(),
+                    currentIndex: 0,
+                    timerId: null,
+                    secondsLeft: pool.length * 72, // 72 sec per Q (authentic UPSC Prelims pace)
+                    negativeMarking: negative,
+                    subjectLabel: subj === 'All' ? 'Mixed GS' : subj
+                };
+
+                this.navigate('quiz');
+                this.renderQuestion();
+                this.startTimer();
+            },
+
+            startTimer() {
+                const updateDisplay = () => {
+                    const m = Math.floor(this.quiz.secondsLeft / 60);
+                    const s = this.quiz.secondsLeft % 60;
+                    document.getElementById('quiz-timer').textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+                };
+                updateDisplay();
+                this.quiz.timerId = setInterval(() => {
+                    this.quiz.secondsLeft--;
+                    updateDisplay();
+                    if (this.quiz.secondsLeft <= 0) {
+                        clearInterval(this.quiz.timerId);
+                        this.submitQuiz();
+                    }
+                }, 1000);
+            },
+
+            renderQuestion() {
+                const q = this.quiz.questions[this.quiz.currentIndex];
+                const total = this.quiz.questions.length;
+
+                document.getElementById('quiz-q-counter').textContent = `Q ${this.quiz.currentIndex + 1} / ${total}`;
+                document.getElementById('quiz-subject-badge').textContent = q.subject;
+                document.getElementById('quiz-diff-badge').textContent = q.difficulty;
+                document.getElementById('quiz-question-text').textContent = q.question;
+
+                const selectedOpt = this.quiz.responses[this.quiz.currentIndex];
+                const letters = ['A', 'B', 'C', 'D'];
+                document.getElementById('quiz-options-container').innerHTML = q.options.map((opt, idx) => {
+                    const isSel = selectedOpt === idx;
+                    return `
+                        <button onclick="app.selectOption(${idx})" class="w-full text-left p-4 rounded-xl border-2 transition-all flex items-start gap-3 ${isSel ? 'border-slate-900 bg-slate-900 text-white shadow-sm' : 'border-slate-200 hover:border-slate-400 bg-white text-slate-800'}">
+                            <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold shrink-0 ${isSel ? 'bg-emerald-400 text-slate-950' : 'bg-slate-100 text-slate-600'}">${letters[idx]}</span>
+                            <span class="text-sm sm:text-[15px] leading-snug">${opt}</span>
+                        </button>
+                    `;
+                }).join('');
+
+                // Mark button state
+                const isMarked = this.quiz.marked.has(this.quiz.currentIndex);
+                const markBtn = document.getElementById('btn-mark-review');
+                markBtn.innerHTML = isMarked
+                    ? '<i class="ph-fill ph-bookmark-simple"></i> <span>Unmark Review</span>'
+                    : '<i class="ph-bold ph-bookmark-simple"></i> <span>Mark for Review</span>';
+
+                // Prev / Next states
+                document.getElementById('btn-prev').disabled = this.quiz.currentIndex === 0;
+                document.getElementById('btn-next').textContent = this.quiz.currentIndex === total - 1 ? 'Finish' : 'Next';
+
+                this.renderPalette();
+            },
+
+            renderPalette() {
+                const total = this.quiz.questions.length;
+                const answeredCount = Object.keys(this.quiz.responses).length;
+                document.getElementById('palette-answered-count').textContent = `${answeredCount}/${total}`;
+
+                document.getElementById('quiz-palette').innerHTML = this.quiz.questions.map((_, i) => {
+                    const isCurr = i === this.quiz.currentIndex;
+                    const isAns = this.quiz.responses[i] !== undefined;
+                    const isMark = this.quiz.marked.has(i);
+                    let cls = 'bg-slate-100 text-slate-600 hover:bg-slate-200';
+                    if (isMark) cls = 'bg-amber-400 text-slate-950';
+                    else if (isAns) cls = 'bg-emerald-500 text-white';
+                    if (isCurr) cls += ' ring-2 ring-offset-1 ring-slate-900';
+                    return `<button onclick="app.jumpToQuestion(${i})" class="h-9 rounded-lg font-bold text-xs transition ${cls}">${i + 1}</button>`;
+                }).join('');
+            },
+
+            selectOption(optIdx) {
+                this.quiz.responses[this.quiz.currentIndex] = optIdx;
+                this.renderQuestion();
+            },
+
+            clearResponse() {
+                delete this.quiz.responses[this.quiz.currentIndex];
+                this.renderQuestion();
+            },
+
+            toggleMarkReview() {
+                if (this.quiz.marked.has(this.quiz.currentIndex)) {
+                    this.quiz.marked.delete(this.quiz.currentIndex);
+                } else {
+                    this.quiz.marked.add(this.quiz.currentIndex);
+                }
+                this.renderQuestion();
+            },
+
+            jumpToQuestion(idx) {
+                this.quiz.currentIndex = idx;
+                this.renderQuestion();
+            },
+
+            prevQuestion() {
+                if (this.quiz.currentIndex > 0) {
+                    this.quiz.currentIndex--;
+                    this.renderQuestion();
+                }
+            },
+
+            nextQuestion() {
+                if (this.quiz.currentIndex < this.quiz.questions.length - 1) {
+                    this.quiz.currentIndex++;
+                    this.renderQuestion();
+                } else {
+                    this.confirmSubmitQuiz();
+                }
+            },
+
+            confirmSubmitQuiz() {
+                const unanswered = this.quiz.questions.length - Object.keys(this.quiz.responses).length;
+                this.openCustomModal(
+                    'Submit Test Now?',
+                    unanswered > 0
+                        ? `You have ${unanswered} unattempted question${unanswered === 1 ? '' : 's'}. Are you ready to submit and view your detailed score report?`
+                        : 'You have attempted all questions. Submit now to see your detailed UPSC Prelims analysis?',
+                    () => {
+                        this.closeCustomModal();
+                        this.submitQuiz();
+                    },
+                    'Submit Test'
+                );
+            },
+
+            submitQuiz() {
+                if (this.quiz.timerId) {
+                    clearInterval(this.quiz.timerId);
+                    this.quiz.timerId = null;
+                }
+
+                let correct = 0, incorrect = 0, skipped = 0;
+                const details = this.quiz.questions.map((q, idx) => {
+                    const selected = this.quiz.responses[idx] !== undefined ? this.quiz.responses[idx] : null;
+                    if (selected === null) skipped++;
+                    else if (selected === q.answer) correct++;
+                    else incorrect++;
+
+                    return {
+                        subject: q.subject,
+                        question: q.question,
+                        options: q.options,
+                        answer: q.answer,
+                        selected,
+                        explanation: q.explanation
+                    };
+                });
+
+                const attempted = correct + incorrect;
+                const penalty = this.quiz.negativeMarking ? 0.66 : 0;
+                const netScore = Number(((correct * 2) - (incorrect * penalty)).toFixed(2));
+                const maxScore = this.quiz.questions.length * 2;
+                const accuracy = attempted > 0 ? Math.round((correct / attempted) * 100) : 0;
+
+                const record = {
+                    date: new Date().toISOString(),
+                    subjectLabel: this.quiz.subjectLabel,
+                    maxScore,
+                    netScore,
+                    accuracy,
+                    attempted,
+                    correct,
+                    incorrect,
+                    skipped,
+                    details
+                };
+
+                this.history.push(record);
+                this.saveData();
+                this.renderReview(record);
+                this.navigate('review');
+            },
+
+            openHistoryReview(index) {
+                const record = this.history[index];
+                if (record) {
+                    this.renderReview(record);
+                    this.navigate('review');
+                }
+            },
+
+            renderReview(record) {
+                document.getElementById('rev-title').textContent = `${record.subjectLabel} — Prelims Analysis`;
+                document.getElementById('rev-meta').textContent = `Completed on ${new Date(record.date).toLocaleString('en-IN')}`;
+                document.getElementById('rev-score').textContent = `${record.netScore.toFixed(2)} / ${record.maxScore}`;
+                document.getElementById('rev-accuracy').textContent = `${record.accuracy}%`;
+                document.getElementById('rev-attempted').textContent = record.attempted;
+                document.getElementById('rev-correct').textContent = record.correct;
+                document.getElementById('rev-incorrect').textContent = record.incorrect;
+                document.getElementById('rev-skipped').textContent = record.skipped;
+
+                const letters = ['A', 'B', 'C', 'D'];
+                document.getElementById('rev-questions-list').innerHTML = record.details.map((d, i) => {
+                    const isSkipped = d.selected === null;
+                    const isCorrect = d.selected === d.answer;
+                    const statusBadge = isSkipped
+                        ? '<span class="px-2 py-0.5 rounded-full bg-slate-200 text-slate-700 text-xs font-bold">Skipped (0)</span>'
+                        : isCorrect
+                            ? '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-xs font-bold">Correct (+2)</span>'
+                            : '<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 text-xs font-bold">Incorrect (-0.66)</span>';
+
+                    return `
+                        <div class="rounded-2xl border ${isCorrect ? 'border-emerald-200 bg-emerald-50/20' : isSkipped ? 'border-slate-200 bg-white' : 'border-rose-200 bg-rose-50/20'} p-4 sm:p-5">
+                            <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                                <span class="text-xs font-bold text-slate-500">Question ${i + 1} &bull; ${d.subject}</span>
+                                ${statusBadge}
+                            </div>
+                            <p class="text-sm font-medium text-slate-900 whitespace-pre-line mb-3">${d.question}</p>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs mb-3">
+                                ${d.options.map((opt, idx) => {
+                                    let cls = 'bg-white border-slate-200 text-slate-600';
+                                    if (idx === d.answer) cls = 'bg-emerald-100 border-emerald-400 text-emerald-900 font-bold';
+                                    else if (idx === d.selected && idx !== d.answer) cls = 'bg-rose-100 border-rose-400 text-rose-900 font-bold';
+                                    return `<div class="p-2.5 rounded-lg border ${cls}">${letters[idx]}. ${opt}</div>`;
+                                }).join('')}
+                            </div>
+                            <div class="p-3 rounded-xl bg-slate-900/5 border border-slate-200/80 text-xs text-slate-700 leading-relaxed">
+                                <strong class="text-slate-900">Explanation:</strong> ${d.explanation}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            },
+
+            /* ==================== QR CODE MODAL ==================== */
+            openQRModal() {
+                const modal = document.getElementById('qr-modal');
+                const container = document.getElementById('qrcode');
+                const urlInput = document.getElementById('qr-url-input');
+                const portalUrl = window.location.href;
+
+                urlInput.value = portalUrl;
+                container.innerHTML = '';
+
+                try {
+                    this.qrInstance = new QRCode(container, {
+                        text: portalUrl,
+                        width: 200,
+                        height: 200,
+                        colorDark: '#0f172a',
+                        colorLight: '#ffffff',
+                        correctLevel: QRCode.CorrectLevel.H
+                    });
+                } catch (e) {
+                    container.innerHTML = '<p class="text-xs text-rose-500">Unable to generate QR code offline.</p>';
+                }
+                modal.classList.remove('hidden');
+            },
+
+            closeQRModal() {
+                document.getElementById('qr-modal').classList.add('hidden');
+            },
+
+            copyPortalLink() {
+                const input = document.getElementById('qr-url-input');
+                input.select();
+                input.setSelectionRange(0, 99999);
+                try {
+                    document.execCommand('copy');
+                    this.showToast('Portal link copied to clipboard!');
+                } catch (e) {
+                    this.showToast('Press Ctrl+C to copy the link.');
+                }
+            },
+
+            downloadQR() {
+                const container = document.getElementById('qrcode');
+                const canvas = container.querySelector('canvas');
+                const img = container.querySelector('img');
+                const dataUrl = canvas ? canvas.toDataURL('image/png') : (img ? img.src : null);
+                if (!dataUrl) {
+                    this.showToast('QR image not ready yet.');
+                    return;
+                }
+                const a = document.createElement('a');
+                a.href = dataUrl;
+                a.download = 'Sankalp-UPSC-Portal-QR.png';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                this.showToast('QR Code downloaded!');
+            },
+
+            /* ==================== MODALS & TOAST ==================== */
+            openCustomModal(title, message, onConfirm, confirmText = 'Confirm', isDanger = false) {
+                document.getElementById('modal-title').textContent = title;
+                document.getElementById('modal-message').textContent = message;
+                const btn = document.getElementById('modal-confirm-btn');
+                btn.textContent = confirmText;
+                btn.className = isDanger
+                    ? 'px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold'
+                    : 'px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold';
+                btn.onclick = onConfirm;
+                document.getElementById('custom-modal').classList.remove('hidden');
+            },
+
+            closeCustomModal() {
+                document.getElementById('custom-modal').classList.add('hidden');
+            },
+
+            showToast(msg) {
+                const toast = document.getElementById('toast');
+                document.getElementById('toast-msg').textContent = msg;
+                toast.classList.remove('hidden');
+                clearTimeout(this._toastTimer);
+                this._toastTimer = setTimeout(() => toast.classList.add('hidden'), 2800);
+            }
+        };
+
+        window.addEventListener('DOMContentLoaded', () => app.init());
+    </script>
+</body>
+</html>
