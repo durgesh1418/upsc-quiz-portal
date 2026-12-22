@@ -1,0 +1,702 @@
+[
+{
+"id": "pyq-2026-01",
+"year": 2026,
+"subject": "Polity",
+"difficulty": "Moderate",
+"question": "With reference to the Finance Commission of India, consider the following statements:\n1. It is a quasi-judicial constitutional body constituted under Article 280 of the Constitution.\n2. Its recommendations are strictly binding on the Union Government.\n\nWhich of the statements given above is/are correct?",
+"options": ["1 only", "2 only", "Both 1 and 2", "Neither 1 nor 2"],
+"correctIndex": 0,
+"explanation": "Statement 1 is correct: Article 280 provides for a Finance Commission every five years (or earlier). Statement 2 is incorrect because its recommendations are advisory in nature and not legally binding on the government."
+},
+{
+"id": "pyq-2026-02",
+"year": 2026,
+"subject": "Economy",
+"difficulty": "Moderate",
+"question": "With reference to the Central Bank Digital Currency (e₹ / Digital Rupee) in India, consider the following statements:\n1. It is a legal tender issued by the Reserve Bank of India in digital form.\n2. It appears as a liability on the RBI's balance sheet, similar to physical currency notes.\n\nWhich of the statements given above is/are correct?",
+"options": ["1 only", "2 only", "Both 1 and 2", "Neither 1 nor 2"],
+"correctIndex": 2,
+"explanation": "Both statements are correct. The Digital Rupee (CBDC) is sovereign legal tender issued by the RBI and is fungible one-to-one with physical fiat currency, appearing as a liability on the RBI's balance sheet."
+},
+{
+"id": "pyq-2026-03",
+"year": 2026,
+"subject": "Environment & Ecology",
+"difficulty": "Moderate",
+"question": "In the context of clean energy transition, 'Green Hydrogen' refers to hydrogen produced by:",
+"options": ["Steam methane reforming without carbon capture", "Electrolysis of water powered by renewable energy sources", "Coal gasification combined with underground storage", "Thermal cracking of natural gas using nuclear heat only"],
+"correctIndex": 1,
+"explanation": "Green Hydrogen is produced through electrolysis of water using electricity generated from renewable sources such as solar, wind, or hydro power, resulting in near-zero greenhouse gas emissions."
+},
+{
+"id": "pyq-2026-04",
+"year": 2026,
+"subject": "Science & Tech",
+"difficulty": "Moderate",
+"question": "With reference to Small Modular Reactors (SMRs) in nuclear power generation, consider the following statements:\n1. They typically have a power generation capacity of up to 300 MW(e) per unit.\n2. Their components can be factory-assembled and transported to a site for installation.\n\nWhich of the statements given above is/are correct?",
+"options": ["1 only", "2 only", "Both 1 and 2", "Neither 1 nor 2"],
+"correctIndex": 2,
+"explanation": "Both statements are correct. According to the IAEA, SMRs are advanced nuclear reactors with power capacity up to 300 MW(e) per unit whose systems and components can be factory-fabricated and transported as modules."
+},
+{
+"id": "pyq-2026-05",
+"year": 2026,
+"subject": "Geography",
+"difficulty": "Easy",
+"question": "Which of the following regions of India is most notably associated with the 'Lithium Triangle' equivalent exploration buzz due to inferred lithium resources reported in Jammu & Kashmir?",
+"options": ["Kutch Basin", "Salal-Haimana area of Reasi district", "Singhbhum Shear Zone", "Kaveri Delta"],
+"correctIndex": 1,
+"explanation": "The Geological Survey of India (GSI) established inferred lithium resources in the Salal-Haimana area of Reasi district in Jammu & Kashmir."
+},
+{
+"id": "pyq-2025-01",
+"year": 2025,
+"subject": "Polity",
+"difficulty": "Hard",
+"question": "With reference to the Tenth Schedule of the Indian Constitution (Anti-Defection Law), consider the following statements:\n1. The Presiding Officer of the House has final authority to decide disqualification questions, and this decision is completely immune from judicial review.\n2. An independent member of a House becomes disqualified if they join any political party after their election.\n\nWhich of the statements given above is/are correct?",
+"options": ["1 only", "2 only", "Both 1 and 2", "Neither 1 nor 2"],
+"correctIndex": 1,
+"explanation": "Statement 1 is incorrect: In Kihoto Hollohan (1992), the Supreme Court held that the Presiding Officer's decision is subject to judicial review on grounds of mala fides or perversity. Statement 2 is correct."
+},
+{
+"id": "pyq-2025-02",
+"year": 2025,
+"subject": "Economy",
+"difficulty": "Moderate",
+"question": "Under the Flexible Inflation Targeting (FIT) framework in India, the Monetary Policy Committee (MPC) is mandated to maintain Consumer Price Index (CPI) inflation at:",
+"options": ["2% with a tolerance band of +/- 2%", "4% with a tolerance band of +/- 2%", "5% with a tolerance band of +/- 1%", "6% with a tolerance band of +/- 2%"],
+"correctIndex": 1,
+"explanation": "Under the amended RBI Act, 1934, the inflation target is set at 4% CPI (Combined) with an upper tolerance limit of 6% and a lower tolerance limit of 2%."
+},
+{
+"id": "pyq-2025-03",
+"year": 2025,
+"subject": "Environment & Ecology",
+"difficulty": "Easy",
+"question": "The Government of India's 'MISHTI' initiative is primarily aimed at:",
+"options": ["Promoting natural honey production in tribal belts", "Mangrove plantation and restoration along India's coastline and salt pan lands", "Increasing sugarcane ethanol blending to 25%", "Conserving freshwater dolphins in the Ganga basin"],
+"correctIndex": 1,
+"explanation": "MISHTI stands for 'Mangrove Initiative for Shoreline Habitats & Tangible Incomes', aimed at restoring and expanding mangrove cover across coastal states and UTs."
+},
+{
+"id": "pyq-2025-04",
+"year": 2025,
+"subject": "Science & Tech",
+"difficulty": "Moderate",
+"question": "In quantum computing, what distinguishes a 'qubit' from a classical binary bit?",
+"options": ["A qubit can only store the value 0 at room temperature.", "A qubit can exist in a coherent superposition of both 0 and 1 states simultaneously.", "A qubit transfers data exclusively through optical fiber cables.", "A qubit requires twice the voltage of a classical silicon transistor."],
+"correctIndex": 1,
+"explanation": "Unlike a classical bit (strictly 0 or 1), a quantum bit (qubit) leverages superposition to exist in a linear combination of 0 and 1 until measured."
+},
+{
+"id": "pyq-2025-05",
+"year": 2025,
+"subject": "Current Affairs",
+"difficulty": "Moderate",
+"question": "The 'Anusandhan National Research Foundation (ANRF)' established by an Act of Parliament is chaired ex-officio by:",
+"options": ["The Union Minister of Science & Technology", "The Prime Minister of India", "The Principal Scientific Adviser to the Government of India", "The President of India"],
+"correctIndex": 1,
+"explanation": "Under the ANRF Act, 2023, the Prime Minister of India serves as the ex-officio President of the Governing Board of the Anusandhan National Research Foundation."
+},
+{
+"id": "pyq-2024-01",
+"year": 2024,
+"subject": "Polity",
+"difficulty": "Moderate",
+"question": "With reference to a Money Bill under Article 110 of the Constitution of India, consider the following statements:\n1. It can be introduced only in the Lok Sabha with the prior recommendation of the President.\n2. The Rajya Sabha can amend or reject a Money Bill if supported by a two-thirds majority.\n\nWhich of the statements given above is/are correct?",
+"options": ["1 only", "2 only", "Both 1 and 2", "Neither 1 nor 2"],
+"correctIndex": 0,
+"explanation": "Statement 1 is correct. Statement 2 is incorrect because the Rajya Sabha cannot amend or reject a Money Bill; it can only make recommendations and must return the bill within 14 days."
+},
+{
+"id": "pyq-2024-02",
+"year": 2024,
+"subject": "Geography",
+"difficulty": "Moderate",
+"question": "The Bab el-Mandeb Strait, frequently seen in international maritime news, connects which two bodies of water?",
+"options": ["Persian Gulf and Gulf of Oman", "Red Sea and Gulf of Aden", "Mediterranean Sea and Black Sea", "South China Sea and Andaman Sea"],
+"correctIndex": 1,
+"explanation": "Bab el-Mandeb lies between Yemen on the Arabian Peninsula and Djibouti/Eritrea in the Horn of Africa, connecting the Red Sea to the Gulf of Aden (Indian Ocean)."
+},
+{
+"id": "pyq-2024-03",
+"year": 2024,
+"subject": "Environment & Ecology",
+"difficulty": "Moderate",
+"question": "Which of the following plant species are widely recognized as invasive alien species threatening native biodiversity in Indian forests and grasslands?\n1. Lantana camara\n2. Prosopis juliflora\n3. Senna spectabilis\n\nSelect the correct answer using the code given below:",
+"options": ["1 and 2 only", "2 and 3 only", "1 and 3 only", "1, 2 and 3"],
+"correctIndex": 3,
+"explanation": "All three—Lantana camara, Prosopis juliflora (Vilayati Kikar), and Senna spectabilis—are aggressive invasive alien species disrupting native ecosystems across India."
+},
+{
+"id": "pyq-2024-04",
+"year": 2024,
+"subject": "History",
+"difficulty": "Easy",
+"question": "Who among the following hoisted the Indian National Congress flag at the Gowalia Tank Maidan in Bombay during the Quit India Movement of 1942?",
+"options": ["Sarojini Naidu", "Aruna Asaf Ali", "Sucheta Kripalani", "Usha Mehta"],
+"correctIndex": 1,
+"explanation": "Aruna Asaf Ali, remembered as the 'Grand Old Lady' of the Independence movement, hoisted the tricolor at Gowalia Tank Maidan on August 9, 1942."
+},
+{
+"id": "pyq-2024-05",
+"year": 2024,
+"subject": "Economy",
+"difficulty": "Hard",
+"question": "In the context of Indian public finance, 'Revenue Deficit' is defined as the excess of:",
+"options": ["Total expenditure over total receipts excluding borrowings", "Revenue expenditure over revenue receipts", "Capital expenditure over capital receipts", "Fiscal deficit over interest payments"],
+"correctIndex": 1,
+"explanation": "Revenue Deficit = Revenue Expenditure minus Revenue Receipts. Fiscal Deficit is total expenditure minus total receipts excluding borrowings, and Primary Deficit is Fiscal Deficit minus interest payments."
+},
+{
+"id": "pyq-2023-01",
+"year": 2023,
+"subject": "Geography",
+"difficulty": "Hard",
+"question": "Consider the following statements:\n1. Jhelum River passes through Wular Lake.\n2. Krishna River directly feeds Kolleru Lake.\n3. Meandering of Gandak River formed Kanwar Lake.\n\nHow many of the statements given above are correct?",
+"options": ["Only one", "Only two", "All three", "None"],
+"correctIndex": 0,
+"explanation": "Only Statement 1 is correct (UPSC Official Key 2023): Jhelum flows through Wular Lake. Kolleru Lake is fed by seasonal streams like Budameru and Tammileru between the Krishna and Godavari deltas, and Kanwar Lake (Kabartal) is an oxbow lake formed by the Burhi Gandak, not the main Gandak."
+},
+{
+"id": "pyq-2023-02",
+"year": 2023,
+"subject": "History",
+"difficulty": "Moderate",
+"question": "In ancient South India, Korkai, Poompuhar and Muchiri were well known as:",
+"options": ["Capital cities", "Ports", "Centres of iron-and-steel making", "Shrines of Jain Tirthankaras"],
+"correctIndex": 1,
+"explanation": "Korkai (Pandyas), Poompuhar/Kaveripattinam (Cholas), and Muchiri/Muziris (Cheras) were celebrated maritime trading ports of the Sangam Age."
+},
+{
+"id": "pyq-2023-03",
+"year": 2023,
+"subject": "Environment & Ecology",
+"difficulty": "Easy",
+"question": "The 'Invasive Species Specialist Group' that develops the Global Invasive Species Database belongs to which one of the following organizations?",
+"options": ["The International Union for Conservation of Nature (IUCN)", "The United Nations Environment Programme (UNEP)", "The United Nations World Commission for Environment and Development", "The World Wide Fund for Nature (WWF)"],
+"correctIndex": 0,
+"explanation": "The Invasive Species Specialist Group (ISSG) is a global network of scientific experts organized under the Species Survival Commission (SSC) of the IUCN."
+},
+{
+"id": "pyq-2023-04",
+"year": 2023,
+"subject": "Economy",
+"difficulty": "Moderate",
+"question": "Consider the following statements with reference to India:\n1. The 'Self-Help Group (SHG)' programme was originally initiated by the State Bank of India by providing microcredit to the financially deprived.\n2. In an SHG, all members of a group take responsibility for a loan that an individual member takes.\n3. The Regional Rural Banks and Scheduled Commercial Banks support SHGs.\n\nHow many of the above statements are correct?",
+"options": ["Only one", "Only two", "All three", "None"],
+"correctIndex": 1,
+"explanation": "Statements 2 and 3 are correct. Statement 1 is incorrect because the SHG-Bank Linkage Programme was piloted and spearheaded by NABARD (with MYRADA) in 1992, not originally initiated by SBI."
+},
+{
+"id": "pyq-2023-05",
+"year": 2023,
+"subject": "Polity",
+"difficulty": "Moderate",
+"question": "Which one of the following statements best reflects the Chief purpose of the 'Constitution' of a country?",
+"options": ["It determines the objective for the making of necessary laws.", "It enables the creation of political offices and a government.", "It defines and limits the powers of government.", "It secures social justice, social equality and social security."],
+"correctIndex": 2,
+"explanation": "In constitutionalism, the fundamental purpose of a Constitution is to define and place effective limits on the arbitrary exercise of power by the government."
+},
+{
+"id": "pyq-2022-01",
+"year": 2022,
+"subject": "Polity",
+"difficulty": "Hard",
+"question": "Consider the following statements:\n1. Pursuant to the report of H.N. Sanyal Committee, the Contempt of Courts Act, 1971 was passed.\n2. The Constitution of India empowers the Supreme Court and the High Courts to punish for contempt of themselves.\n3. The Constitution of India defines Civil Contempt and Criminal Contempt.\n\nWhich of the statements given above are correct?",
+"options": ["1 and 2 only", "2 and 3 only", "1 and 3 only", "1, 2 and 3"],
+"correctIndex": 0,
+"explanation": "Statements 1 and 2 are correct (Articles 129 and 215 empower SC and HCs). Statement 3 is incorrect because Civil and Criminal Contempt are defined in the Contempt of Courts Act, 1971, not in the Constitution."
+},
+{
+"id": "pyq-2022-02",
+"year": 2022,
+"subject": "Economy",
+"difficulty": "Moderate",
+"question": "'Rapid Financing Instrument' and 'Rapid Credit Facility' are related to the provisions of lending by which one of the following?",
+"options": ["Asian Development Bank", "International Monetary Fund", "United Nations Environment Programme Finance Initiative", "World Bank"],
+"correctIndex": 1,
+"explanation": "Both the Rapid Financing Instrument (RFI) and Rapid Credit Facility (RCF) are emergency balance-of-payments lending facilities provided by the International Monetary Fund (IMF)."
+},
+{
+"id": "pyq-2022-03",
+"year": 2022,
+"subject": "Environment & Ecology",
+"difficulty": "Easy",
+"question": "The 'Miyawaki method' is well known for the:",
+"options": ["Promotion of commercial farming in arid and semi-arid areas", "Development of gardens using genetically modified flora", "Creation of mini forests in urban areas", "Harvesting wind energy on coastal areas and on sea surfaces"],
+"correctIndex": 2,
+"explanation": "Developed by Japanese botanist Akira Miyawaki, the Miyawaki method creates dense, fast-growing native urban mini-forests in small spaces."
+},
+{
+"id": "pyq-2022-04",
+"year": 2022,
+"subject": "History",
+"difficulty": "Moderate",
+"question": "In medieval India, the term 'Fanam' referred to:",
+"options": ["Clothing", "Coins", "Ornaments", "Weapons"],
+"correctIndex": 1,
+"explanation": "Fanam (Panam) was a small gold coin widely used in South India, notably during the Vijayanagara Empire and in Travancore and Cochin."
+},
+{
+"id": "pyq-2022-05",
+"year": 2022,
+"subject": "Science & Tech",
+"difficulty": "Moderate",
+"question": "With reference to 'Web 3.0', consider the following statements:\n1. Web 3.0 technology enables people to control their own data.\n2. In Web 3.0 world, there can be blockchain-based social networks.\n3. Web 3.0 is operated by users collectively rather than a corporation.\n\nWhich of the statements given above are correct?",
+"options": ["1 and 2 only", "2 and 3 only", "1 and 3 only", "1, 2 and 3"],
+"correctIndex": 3,
+"explanation": "All three statements describe the foundational decentralized characteristics of Web 3.0—user data sovereignty, blockchain-based platforms, and collective governance."
+},
+{
+"id": "pyq-2021-01",
+"year": 2021,
+"subject": "Polity",
+"difficulty": "Easy",
+"question": "'Right to Privacy' is protected under which Article of the Constitution of India?",
+"options": ["Article 15", "Article 19", "Article 21", "Article 29"],
+"correctIndex": 2,
+"explanation": "In the landmark Justice K.S. Puttaswamy v. Union of India (2017) judgment, a 9-judge Supreme Court bench unanimously affirmed that Right to Privacy is intrinsic to Right to Life and Personal Liberty under Article 21."
+},
+{
+"id": "pyq-2021-02",
+"year": 2021,
+"subject": "Economy",
+"difficulty": "Moderate",
+"question": "In India, the central bank's function as the 'lender of last resort' usually refers to which of the following?\n1. Lending to trade and industry bodies when they fail to borrow from other sources\n2. Providing liquidity to the banks having a temporary crisis\n3. Lending to governments to finance budgetary deficits\n\nSelect the correct answer using the code given below:",
+"options": ["1 and 2", "2 only", "2 and 3", "3 only"],
+"correctIndex": 1,
+"explanation": "As lender of last resort, the RBI steps in to provide emergency liquidity support to solvent commercial banks facing temporary liquidity shortages so that systemic financial panic is prevented."
+},
+{
+"id": "pyq-2021-03",
+"year": 2021,
+"subject": "Environment & Ecology",
+"difficulty": "Moderate",
+"question": "Which one of the following is a filter feeder?",
+"options": ["Catfish", "Octopus", "Oyster", "Pelican"],
+"correctIndex": 2,
+"explanation": "Oysters are bivalve molluscs that act as filter feeders, drawing water over their gills to trap plankton and organic particles while clarifying the water."
+},
+{
+"id": "pyq-2021-04",
+"year": 2021,
+"subject": "History",
+"difficulty": "Easy",
+"question": "Which one of the following ancient towns is well-known for its elaborate system of water harvesting and management by building a series of dams and channelizing water into connected reservoirs?",
+"options": ["Dholavira", "Kalibangan", "Rakhigarhi", "Ropar"],
+"correctIndex": 0,
+"explanation": "Dholavira (in Kutch, Gujarat—a UNESCO World Heritage Site) featured sophisticated rock-cut reservoirs, check dams, and storm-water drainage systems."
+},
+{
+"id": "pyq-2021-05",
+"year": 2021,
+"subject": "Geography",
+"difficulty": "Hard",
+"question": "With reference to the Indus river system, of the following four rivers, three of them pour into one of them which joins the Indus direct. Among the following, which one is such river that joins the Indus direct?",
+"options": ["Chenab", "Jhelum", "Ravi", "Sutlej"],
+"correctIndex": 3,
+"explanation": "In UPSC's 2021 official key, Sutlej (receiving the combined waters of Chenab—which collects Jhelum and Ravi—via Panjnad, or directly as Panjnad/Sutlej meeting Indus at Mithankot) was accepted as the answer. (Note: UPSC officially keyed Sutlej)."
+},
+{
+"id": "pyq-2020-01",
+"year": 2020,
+"subject": "Polity",
+"difficulty": "Easy",
+"question": "A Parliamentary System of Government is one in which:",
+"options": ["All political parties in the Parliament are represented in the Government", "The Government is responsible to the Parliament and can be removed by it", "The Government is elected by the people and can be removed by them", "The Government is chosen by the Parliament but cannot be removed by it before completion of a fixed term"],
+"correctIndex": 1,
+"explanation": "Collective responsibility of the executive (Council of Ministers) to the legislature (specifically the Lok Sabha in India) is the defining feature of a parliamentary system."
+},
+{
+"id": "pyq-2020-02",
+"year": 2020,
+"subject": "Economy",
+"difficulty": "Easy",
+"question": "With reference to Foreign Direct Investment (FDI) in India, which one of the following is considered its major characteristic?",
+"options": ["It is the investment through capital instruments essentially in a listed company.", "It is a largely non-debt creating capital flow.", "It is the investment which involves debt-servicing.", "It is the investment made by foreign institutional investors in the Government securities."],
+"correctIndex": 1,
+"explanation": "FDI is a long-term equity investment involving management interest and is primarily a non-debt creating capital inflow, making it more stable than external commercial borrowings or portfolio flows."
+},
+{
+"id": "pyq-2020-03",
+"year": 2020,
+"subject": "Environment & Ecology",
+"difficulty": "Hard",
+"question": "With reference to Indian elephants, consider the following statements:\n1. The leader of an elephant group is a female.\n2. The maximum gestation period can be 22 months.\n3. Among the States in India, the highest elephant population is in Kerala.\n\nWhich of the statements given above are correct?",
+"options": ["1 and 2 only", "2 and 3 only", "1 and 3 only", "1, 2 and 3"],
+"correctIndex": 0,
+"explanation": "Statements 1 and 2 are correct: Elephant herds are matriarchal and have the longest gestation (~18–22 months) among mammals. Statement 3 is incorrect because Karnataka has the highest elephant population in India."
+},
+{
+"id": "pyq-2020-04",
+"year": 2020,
+"subject": "History",
+"difficulty": "Moderate",
+"question": "Indigo cultivation in India declined by the beginning of the 20th century because of:",
+"options": ["Peasant resistance to the oppressive conduct of planters", "Its unprofitability in the world market because of new inventions", "National leaders' opposition to the cultivation of indigo", "Government control over the planters"],
+"correctIndex": 1,
+"explanation": "The invention and commercial production of cheaper synthetic German aniline dyes in the late 19th century rendered natural Indian indigo unprofitable in global markets."
+},
+{
+"id": "pyq-2020-05",
+"year": 2020,
+"subject": "Science & Tech",
+"difficulty": "Moderate",
+"question": "In the context of recent advances in human reproductive technology, 'Pronuclear Transfer' is used for:",
+"options": ["Fertilization of egg in vitro by the donor sperm", "Genetic modification of sperm producing cells", "Development of stem cells into functional embryos", "Prevention of mitochondrial diseases in offspring"],
+"correctIndex": 3,
+"explanation": "Pronuclear Transfer is a mitochondrial replacement therapy (three-parent IVF technique) used to prevent the maternal transmission of defective mitochondrial DNA diseases to offspring."
+},
+{
+"id": "pyq-2019-01",
+"year": 2019,
+"subject": "Polity",
+"difficulty": "Easy",
+"question": "The Ninth Schedule was introduced in the Constitution of India during the prime ministership of:",
+"options": ["Jawaharlal Nehru", "Lal Bahadur Shastri", "Indira Gandhi", "Morarji Desai"],
+"correctIndex": 0,
+"explanation": "The Ninth Schedule was added by the First Constitutional Amendment Act, 1951 during Jawaharlal Nehru's tenure to protect land reform and zamindari abolition laws from judicial challenge."
+},
+{
+"id": "pyq-2019-02",
+"year": 2019,
+"subject": "Economy",
+"difficulty": "Moderate",
+"question": "The 'Service Area Approach' was implemented under the purview of:",
+"options": ["Integrated Rural Development Programme", "Lead Bank Scheme", "Mahatma Gandhi National Rural Employment Guarantee Scheme", "National Skill Development Mission"],
+"correctIndex": 1,
+"explanation": "Introduced by the RBI in 1989 under the Lead Bank Scheme, the Service Area Approach assigned specific clusters of villages to rural and semi-urban bank branches for planned credit delivery."
+},
+{
+"id": "pyq-2019-03",
+"year": 2019,
+"subject": "Environment & Ecology",
+"difficulty": "Moderate",
+"question": "Consider the following statements:\n1. Asiatic lion is naturally found in India only.\n2. Double-humped camel is naturally found in India only.\n3. One-horned rhinoceros is naturally found in India only.\n\nWhich of the statements given above is/are correct?",
+"options": ["1 only", "2 only", "1 and 3 only", "1, 2 and 3"],
+"correctIndex": 0,
+"explanation": "Only Statement 1 is correct: Asiatic lions exist in the wild only in Gir (Gujarat, India). Double-humped Bactrian camels are also found in Mongolia/China/Central Asia, and One-horned rhinos are also found in Nepal."
+},
+{
+"id": "pyq-2019-04",
+"year": 2019,
+"subject": "History",
+"difficulty": "Moderate",
+"question": "Consider the following statements about the Charter Act of 1813:\n1. It ended the trade monopoly of the East India Company in India except for trade in tea and trade with China.\n2. It asserted the sovereignty of the British Crown over the Indian territories held by the Company.\n3. The revenues of India were now controlled by the British Parliament.\n\nWhich of the statements given above are correct?",
+"options": ["1 and 2 only", "2 and 3 only", "1 and 3 only", "1, 2 and 3"],
+"correctIndex": 0,
+"explanation": "Statements 1 and 2 are correct. Statement 3 is incorrect because the East India Company continued to control Indian revenues until the Government of India Act, 1858 transferred governance directly to the Crown."
+},
+{
+"id": "pyq-2019-05",
+"year": 2019,
+"subject": "Geography",
+"difficulty": "Hard",
+"question": "Consider the following pairs of Glaciers and Rivers:\n1. Bandarpunch : Yamuna\n2. Bara Shigri : Chenab\n3. Milam : Mandakini\n4. Siachen : Nubra\n\nWhich of the pairs given above are correctly matched?",
+"options": ["1, 2 and 4 only", "1, 3 and 4 only", "2 and 3 only", "1, 2, 3 and 4"],
+"correctIndex": 0,
+"explanation": "Pairs 1, 2, and 4 are correctly matched. Pair 3 is incorrect because the Milam Glacier feeds the Gori Ganga (a tributary of the Kali/Sharda River), whereas the Chorabari Glacier feeds the Mandakini."
+},
+{
+"id": "pyq-2018-01",
+"year": 2018,
+"subject": "Polity",
+"difficulty": "Easy",
+"question": "Regarding Money Bill, which of the following statements is NOT correct?",
+"options": ["A bill shall be deemed to be a Money Bill if it contains only provisions relating to imposition, abolition, remission, alteration or regulation of any tax.", "A Money Bill has provisions for the custody of the Consolidated Fund of India or the Contingency Fund of India.", "A Money Bill is concerned with the appropriation of moneys out of the Contingency Fund of India.", "A Money Bill deals with the regulation of borrowing of money or giving of any guarantee by the Government of India."],
+"correctIndex": 2,
+"explanation": "Option C is incorrect: Under Article 110(1)(d), a Money Bill covers appropriation of moneys out of the Consolidated Fund of India, NOT the Contingency Fund of India."
+},
+{
+"id": "pyq-2018-02",
+"year": 2018,
+"subject": "Economy",
+"difficulty": "Easy",
+"question": "Which one of the following statements correctly describes the meaning of legal tender money?",
+"options": ["The money which is tendered in courts of law to defray the fee of legal cases", "The money which a creditor is under compulsion to accept in settlement of his claims", "The bank money in the form of cheques, drafts, bills of exchange, etc.", "The metallic money in circulation in a country"],
+"correctIndex": 1,
+"explanation": "Legal tender is currency recognized by law that cannot be legally refused by a creditor when offered in discharge of a monetary debt or obligation."
+},
+{
+"id": "pyq-2018-03",
+"year": 2018,
+"subject": "Environment & Ecology",
+"difficulty": "Easy",
+"question": "In which one of the following States is Pakhui Wildlife Sanctuary located?",
+"options": ["Arunachal Pradesh", "Manipur", "Meghalaya", "Nagaland"],
+"correctIndex": 0,
+"explanation": "Pakhui (Pakke) Wildlife Sanctuary and Tiger Reserve is located in the East Kameng district of Arunachal Pradesh."
+},
+{
+"id": "pyq-2018-04",
+"year": 2018,
+"subject": "History",
+"difficulty": "Moderate",
+"question": "After the Santhal Uprising (1855–56) subsided, what were the measures taken by the colonial government?\n1. The territories called 'Santhal Parganas' were created.\n2. It became illegal for a Santhal to transfer land to a non-Santhal.\n\nSelect the correct answer using the code given below:",
+"options": ["1 only", "2 only", "Both 1 and 2", "Neither 1 nor 2"],
+"correctIndex": 2,
+"explanation": "Both statements are correct. Following the Santhal Hul led by Sidhu and Kanhu, the British carved out Santhal Parganas as a separate district and passed tenancy laws prohibiting land transfer from Santhals to non-Santhals."
+},
+{
+"id": "pyq-2018-05",
+"year": 2018,
+"subject": "Art & Culture",
+"difficulty": "Easy",
+"question": "The well-known painting 'Bani Thani' belongs to the:",
+"options": ["Bundi school", "Jaipur school", "Kangra school", "Kishangarh school"],
+"correctIndex": 3,
+"explanation": "'Bani Thani', often called India's Mona Lisa, was painted by Nihal Chand under the patronage of Raja Savant Singh of the Kishangarh school of Rajasthani miniature painting."
+},
+{
+"id": "pyq-2017-01",
+"year": 2017,
+"subject": "Polity",
+"difficulty": "Moderate",
+"question": "Right to vote and to be elected in India is a:",
+"options": ["Fundamental Right", "Natural Right", "Constitutional Right", "Legal Right"],
+"correctIndex": 2,
+"explanation": "Article 326 of the Constitution provides for adult suffrage for Lok Sabha and State Assembly elections, and UPSC's official 2017 key classified it as a Constitutional Right."
+},
+{
+"id": "pyq-2017-02",
+"year": 2017,
+"subject": "Economy",
+"difficulty": "Easy",
+"question": "Which of the following statements is/are correct regarding the National Payments Corporation of India (NPCI)?\n1. NPCI helps in promoting financial inclusion in the country.\n2. NPCI has launched RuPay, a card payment scheme.\n\nSelect the correct answer using the code given below:",
+"options": ["1 only", "2 only", "Both 1 and 2", "Neither 1 nor 2"],
+"correctIndex": 2,
+"explanation": "Both statements are correct. NPCI is the umbrella organization for retail payments in India (promoted by RBI and IBA) and operates RuPay, UPI, IMPS, and AePS."
+},
+{
+"id": "pyq-2017-03",
+"year": 2017,
+"subject": "Environment & Ecology",
+"difficulty": "Easy",
+"question": "The term 'M-STrIPES' is sometimes seen in the news in the context of:",
+"options": ["Captive breeding of Wild Fauna", "Maintenance of Tiger Reserves", "Indigenous Satellite Navigation System", "Security of National Highways"],
+"correctIndex": 1,
+"explanation": "M-STrIPES stands for 'Monitoring System for Tigers - Intensive Protection and Ecological Status', a software-based patrolling and ecological monitoring tool developed by NTCA and WII."
+},
+{
+"id": "pyq-2017-04",
+"year": 2017,
+"subject": "History",
+"difficulty": "Moderate",
+"question": "The object of the Butler Committee of 1927 was to:",
+"options": ["Define the jurisdiction of the Central and Provincial Governments", "Define the powers of the Secretary of State for India", "Impose censorship on national press", "Improve the relationship between the Government of India and the Indian States"],
+"correctIndex": 3,
+"explanation": "The Indian States Committee (Butler Committee, 1927) was appointed to examine and clarify the relationship between the Paramount Power (British Crown) and the Indian Princely States."
+},
+{
+"id": "pyq-2017-05",
+"year": 2017,
+"subject": "Geography",
+"difficulty": "Moderate",
+"question": "Mediterranean Sea is a border of which of the following countries?\n1. Jordan\n2. Iraq\n3. Lebanon\n4. Syria\n\nSelect the correct answer using the code given below:",
+"options": ["1, 2 and 3 only", "2 and 3 only", "3 and 4 only", "1, 3 and 4 only"],
+"correctIndex": 2,
+"explanation": "Lebanon and Syria have coastlines on the eastern Mediterranean Sea (the Levant). Jordan and Iraq do not border the Mediterranean Sea."
+},
+{
+"id": "pyq-2016-01",
+"year": 2016,
+"subject": "Polity",
+"difficulty": "Moderate",
+"question": "With reference to the 'Gram Nyayalaya Act', which of the following statements is/are correct?\n1. As per the Act, Gram Nyayalayas can hear only civil cases and not criminal cases.\n2. The Act allows local social activists as mediators/reconciliators.\n\nSelect the correct answer using the code given below:",
+"options": ["1 only", "2 only", "Both 1 and 2", "Neither 1 nor 2"],
+"correctIndex": 1,
+"explanation": "Statement 1 is incorrect: Gram Nyayalayas exercise both civil and criminal jurisdiction for specified offences and disputes. Statement 2 is correct."
+},
+{
+"id": "pyq-2016-02",
+"year": 2016,
+"subject": "Economy",
+"difficulty": "Easy",
+"question": "The terms 'Amber Box', 'Blue Box' and 'Green Box' are seen in the news in the context of the affairs of:",
+"options": ["WTO affairs", "SAARC affairs", "UNFCCC affairs", "India-EU negotiations on FTA"],
+"correctIndex": 0,
+"explanation": "Under the WTO's Agreement on Agriculture (AoA), domestic agricultural subsidies are categorized into Amber Box (trade-distorting), Blue Box (production-limiting), and Green Box (non-distorting)."
+},
+{
+"id": "pyq-2016-03",
+"year": 2016,
+"subject": "Environment & Ecology",
+"difficulty": "Easy",
+"question": "'Gadgil Committee Report' and 'Kasturirangan Committee Report', sometimes seen in the news, are related to:",
+"options": ["Constitutional reforms", "Ganga Action Plan", "Linking of rivers", "Protection of Western Ghats"],
+"correctIndex": 3,
+"explanation": "Both committees were appointed by the Ministry of Environment and Forests to recommend conservation measures and demarcate Ecologically Sensitive Areas (ESAs) in the Western Ghats."
+},
+{
+"id": "pyq-2016-04",
+"year": 2016,
+"subject": "History",
+"difficulty": "Easy",
+"question": "The 'Satya Shodhak Samaj' organized:",
+"options": ["A movement for upliftment of tribals in Bihar", "A temple-entry movement in Gujarat", "An anti-caste movement in Maharashtra", "A peasant movement in Punjab"],
+"correctIndex": 2,
+"explanation": "Founded by Jyotirao Phule in Pune in 1873, the Satyashodhak Samaj championed social equality, education for lower castes and women, and opposed caste-based discrimination in Maharashtra."
+},
+{
+"id": "pyq-2016-05",
+"year": 2016,
+"subject": "Art & Culture",
+"difficulty": "Hard",
+"question": "What is/are common to the two historical places known as Ajanta and Mahabalipuram?\n1. Both were built in the same period.\n2. Both belong to the same religious denomination.\n3. Both have rock-cut monuments.\n\nSelect the correct answer using the code given below:",
+"options": ["1 and 2 only", "3 only", "1 and 3 only", "None of the statements given above is correct"],
+"correctIndex": 1,
+"explanation": "Only Statement 3 is correct. Ajanta caves (2nd century BCE – 5th century CE) are Buddhist, whereas Mahabalipuram monuments (7th–8th century CE, Pallavas) are Hindu; both feature rock-cut architecture."
+},
+{
+"id": "pyq-2015-01",
+"year": 2015,
+"subject": "Polity",
+"difficulty": "Easy",
+"question": "Who/Which of the following is the custodian of the Constitution of India?",
+"options": ["The President of India", "The Prime Minister of India", "The Lok Sabha Secretariat", "The Supreme Court of India"],
+"correctIndex": 3,
+"explanation": "The Supreme Court of India acts as the ultimate interpreter, guardian, and custodian of the Constitution through its power of judicial review."
+},
+{
+"id": "pyq-2015-02",
+"year": 2015,
+"subject": "Economy",
+"difficulty": "Easy",
+"question": "'Basel III Accord' or simply 'Basel III', often seen in the news, seeks to:",
+"options": ["Develop national strategies for the conservation and sustainable use of biological diversity", "Improve banking sector's ability to deal with financial and economic stress and improve risk management", "Reduce the greenhouse gas emissions but places a heavier burden on developed countries", "Transfer technology from developed countries to poor countries to enable them to replace the use of CFCs"],
+"correctIndex": 1,
+"explanation": "Basel III is an international regulatory framework developed by the Basel Committee on Banking Supervision (BCBS) to strengthen bank capital adequacy, stress testing, and liquidity resilience."
+},
+{
+"id": "pyq-2015-03",
+"year": 2015,
+"subject": "Environment & Ecology",
+"difficulty": "Moderate",
+"question": "'BioCarbon Fund Initiative for Sustainable Forest Landscapes' is managed by the:",
+"options": ["Asian Development Bank", "International Monetary Fund", "United Nations Environment Programme", "World Bank"],
+"correctIndex": 3,
+"explanation": "The BioCarbon Fund Initiative for Sustainable Forest Landscapes (ISFL) is a multilateral fund supported by donor governments and managed by the World Bank to reduce emissions from deforestation and land use."
+},
+{
+"id": "pyq-2015-04",
+"year": 2015,
+"subject": "History",
+"difficulty": "Moderate",
+"question": "With reference to the Cabinet Mission (1946), which of the following statements is/are correct?\n1. It recommended a federal government.\n2. It enlarged the powers of the Indian courts.\n3. It provided for more Indians in the ICS.\n\nSelect the correct answer using the code given below:",
+"options": ["1 only", "2 and 3", "1 and 3", "None"],
+"correctIndex": 0,
+"explanation": "Only Statement 1 is correct: The Cabinet Mission proposed a three-tier loose federal Union of British India and Princely States, rejecting the demand for a sovereign Pakistan. It did not deal with court powers or ICS quotas."
+},
+{
+"id": "pyq-2015-05",
+"year": 2015,
+"subject": "Geography",
+"difficulty": "Easy",
+"question": "Consider the following rivers:\n1. Vamsadhara\n2. Indravati\n3. Pranahita\n4. Pennar\n\nWhich of the above are tributaries of Godavari?",
+"options": ["1, 2 and 3", "2, 3 and 4", "1, 2 and 4", "2 and 3 only"],
+"correctIndex": 3,
+"explanation": "Indravati and Pranahita are major left-bank tributaries of the Godavari River. Vamsadhara and Pennar are independent east-flowing rivers draining directly into the Bay of Bengal."
+},
+{
+"id": "pyq-2014-01",
+"year": 2014,
+"subject": "Polity",
+"difficulty": "Easy",
+"question": "Which one of the following is the largest Committee of the Parliament?",
+"options": ["The Committee on Public Accounts", "The Committee on Estimates", "The Committee on Public Undertakings", "The Committee on Petitions"],
+"correctIndex": 1,
+"explanation": "The Estimates Committee is the largest parliamentary committee with 30 members, all drawn exclusively from the Lok Sabha (PAC and COPU have 22 members each)."
+},
+{
+"id": "pyq-2014-02",
+"year": 2014,
+"subject": "Economy",
+"difficulty": "Easy",
+"question": "The terms 'Marginal Standing Facility Rate' and 'Net Demand and Time Liabilities', sometimes appearing in news, are used in relation to:",
+"options": ["Banking operations", "Communication networking", "Military strategies", "Supply and demand of agricultural products"],
+"correctIndex": 0,
+"explanation": "Both MSF (overnight emergency borrowing window from RBI) and NDTL (deposit base used to compute CRR and SLR) are core monetary and banking operations terms."
+},
+{
+"id": "pyq-2014-03",
+"year": 2014,
+"subject": "Environment & Ecology",
+"difficulty": "Easy",
+"question": "Lichens, which are capable of initiating ecological succession even on a bare rock, are actually a symbiotic association of:",
+"options": ["Algae and bacteria", "Algae and fungi", "Bacteria and fungi", "Fungi and mosses"],
+"correctIndex": 1,
+"explanation": "Lichens are composite organisms formed by a mutualistic symbiotic relationship between algae/cyanobacteria (photobiont) and fungi (mycobiont)."
+},
+{
+"id": "pyq-2014-04",
+"year": 2014,
+"subject": "History",
+"difficulty": "Easy",
+"question": "The Partition of Bengal made by Lord Curzon in 1905 lasted until:",
+"options": ["The First World War when Indian troops were needed by the British and the partition was ended", "King George V abrogated Curzon's Act at the Royal Durbar in Delhi in 1911", "Gandhiji launched his Civil Disobedience Movement", "The Partition of India in 1947 when East Bengal became East Pakistan"],
+"correctIndex": 1,
+"explanation": "King George V announced the annulment of the Partition of Bengal and the shifting of the imperial capital from Calcutta to Delhi at the Delhi Durbar in December 1911."
+},
+{
+"id": "pyq-2014-05",
+"year": 2014,
+"subject": "Art & Culture",
+"difficulty": "Easy",
+"question": "Consider the following pairs of traditional dances/theatre and States:\n1. Garba : Gujarat\n2. Mohiniyattam : Odisha\n3. Yakshagana : Karnataka\n\nWhich of the pairs given above is/are correctly matched?",
+"options": ["1 only", "2 and 3 only", "1 and 3 only", "1, 2 and 3"],
+"correctIndex": 2,
+"explanation": "Garba (Gujarat) and Yakshagana (Karnataka) are correctly matched. Mohiniyattam is a classical dance form of Kerala, not Odisha."
+},
+{
+"id": "pyq-2013-01",
+"year": 2013,
+"subject": "Polity",
+"difficulty": "Easy",
+"question": "'Economic Justice' as one of the objectives of the Indian Constitution has been provided in:",
+"options": ["The Preamble and the Fundamental Rights", "The Preamble and the Directive Principles of State Policy", "The Fundamental Rights and the Directive Principles of State Policy", "None of the above"],
+"correctIndex": 1,
+"explanation": "The Preamble secures 'Justice—social, economic and political', and Article 38 under the Directive Principles of State Policy (Part IV) directs the State to promote a social order infused with social, economic, and political justice."
+},
+{
+"id": "pyq-2013-02",
+"year": 2013,
+"subject": "Economy",
+"difficulty": "Easy",
+"question": "The Balance of Payments of a country is a systematic record of:",
+"options": ["All import and export transactions of a country during a given period of time, normally a year", "Goods exported from a country during a year", "Economic transaction between the government of one country to another", "Capital movements from one country to another"],
+"correctIndex": 0,
+"explanation": "In UPSC's 2013 Prelims question, Option A was the official key describing the comprehensive record of a country's international trade and financial transactions over a given period (normally a year)."
+},
+{
+"id": "pyq-2013-03",
+"year": 2013,
+"subject": "Environment & Ecology",
+"difficulty": "Easy",
+"question": "Acid rain is caused by the pollution of environment by:",
+"options": ["Carbon dioxide and nitrogen", "Carbon monoxide and carbon dioxide", "Ozone and carbon dioxide", "Nitrous oxide and sulphur dioxide"],
+"correctIndex": 3,
+"explanation": "Oxides of nitrogen (NOx / nitrous oxide) and sulphur dioxide (SO2) react with atmospheric water vapor to form nitric and sulphuric acids, resulting in acid rain."
+},
+{
+"id": "pyq-2013-04",
+"year": 2013,
+"subject": "History",
+"difficulty": "Moderate",
+"question": "Annie Besant was:\n1. Responsible for starting the Home Rule Movement\n2. The founder of the Theosophical Society\n3. Once the President of the Indian National Congress\n\nSelect the correct statement/statements using the codes given below:",
+"options": ["1 only", "2 and 3 only", "1 and 3 only", "1, 2 and 3"],
+"correctIndex": 2,
+"explanation": "Statements 1 and 3 are correct (she launched the Home Rule League in 1916 and was the first woman President of the INC at the 1917 Calcutta session). Statement 2 is incorrect because the Theosophical Society was founded by Madame Blavatsky and Colonel Olcott in New York in 1875."
+},
+{
+"id": "pyq-2013-05",
+"year": 2013,
+"subject": "Geography",
+"difficulty": "Moderate",
+"question": "Which of the following statements regarding laterite soils of India are correct?\n1. They are generally red in colour.\n2. They are rich in nitrogen and potash.\n3. They are well-developed in Rajasthan and UP.\n4. Tapioca and cashew nuts grow well on these soils.\n\nSelect the correct answer using the codes given below:",
+"options": ["1, 2 and 3", "2, 3 and 4", "1 and 4", "2 and 3 only"],
+"correctIndex": 2,
+"explanation": "Statements 1 and 4 are correct: Laterite soils are red due to iron oxides and support cashew nuts and tapioca. They are poor in nitrogen/potash due to intense leaching and are mainly found in Karnataka, Kerala, Tamil Nadu, Madhya Pradesh, and hilly areas of Odisha and Assam."
+}
+]
